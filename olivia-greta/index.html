@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olivia & Greta's Class</title>
+<style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+/* Layout: workbook look (dashed cut-out cards, pill tags) + a tab bar; one game board centred per tab */
+:root{
+  --bg:#f4f1ec; --paper:#ffffff; --ink:#1b1b1b; --muted:#5e5a55; --line:#d8d2c9; --soft:#f3f3f3;
+  --past:#b5541a; --past-soft:#fbe7da;
+  --pres:#2563a8; --pres-soft:#dfeafa;
+  --cont:#1d7a4f; --cont-soft:#dcf2e6;
+  --ok:#1d7a4f; --bad:#b3261e; --gold:#c98a00;
+  --display:"Baloo 2","Trebuchet MS",Verdana,sans-serif;
+  --body:"Andika","Trebuchet MS",Verdana,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17140f; --paper:#221e18; --ink:#f3efe8; --muted:#b5ada2; --line:#3e372e; --soft:#2b261f;
+  --past:#f08a4b; --past-soft:#3d2414; --pres:#7fb0ec; --pres-soft:#18283d; --cont:#5fcf98; --cont-soft:#15301f;
+  --ok:#5fcf98; --bad:#ff8a80; --gold:#f2c14e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17140f; --paper:#221e18; --ink:#f3efe8; --muted:#b5ada2; --line:#3e372e; --soft:#2b261f;
+  --past:#f08a4b; --past-soft:#3d2414; --pres:#7fb0ec; --pres-soft:#18283d; --cont:#5fcf98; --cont-soft:#15301f;
+  --ok:#5fcf98; --bad:#ff8a80; --gold:#f2c14e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+.sub{color:var(--muted);margin:2px 0 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.cousins{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:700 14px var(--display);border:2px solid var(--ink);border-radius:999px;padding:1px 12px;background:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:3px solid var(--ink)}
+.tab-btn{font:800 17px var(--display);padding:8px 16px;border:2px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);color:var(--muted);cursor:pointer;margin-bottom:-3px}
+.tab-btn[aria-selected="true"]{background:var(--paper);color:var(--ink);border-bottom:3px solid var(--paper)}
+.panel{display:flex;flex-direction:column;gap:14px}
+[hidden]{display:none!important}
+.box{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ins{margin:0;color:var(--muted)}
+.ins b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.sp{justify-content:space-between}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:700 15px var(--display);padding:6px 12px;border:0;border-right:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{font:800 16px var(--display);padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--paper)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--pres);outline-offset:2px}
+select{font:700 16px var(--body);padding:6px 10px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+
+/* players */
+.players{display:flex;gap:10px;flex-wrap:wrap}
+.pl{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--paper);font:800 18px var(--display)}
+.pl .pts{font-variant-numeric:tabular-nums;font-size:24px}
+.pl.turn{border-color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+.pl small{font:700 12px var(--body);color:var(--muted);display:block;line-height:1}
+
+/* memory board */
+.board{display:grid;gap:10px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+@media (max-width:620px){.board{--cols:4!important;gap:7px}}
+.card{aspect-ratio:4/3;perspective:800px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.card{display:block;width:100%}
+.card .in{display:block;position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.up .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px dashed var(--ink);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.card .b{background:var(--past);border-style:solid;color:#fff;font:800 clamp(26px,5vw,44px)/1 var(--display);
+  background-image:radial-gradient(circle at 20% 20%,rgba(255,255,255,.18) 0 18%,transparent 19%),radial-gradient(circle at 85% 80%,rgba(255,255,255,.14) 0 22%,transparent 23%)}
+.card .f{transform:rotateY(180deg);background:var(--paper)}
+.card .f.y{background:var(--soft)}
+.card .tag{font:700 clamp(10px,1.6vw,13px)/1 var(--display);border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px}
+.card .w{font:800 clamp(18px,3.6vw,34px)/1 var(--display)}
+.card .e{font-size:clamp(28px,6vw,52px);line-height:1}
+.card.done .f{border-style:solid;border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--ok)}
+.card.miss .f{border-style:solid;border-color:var(--bad)}
+.card:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}}
+.msg{font:800 20px var(--display);min-height:1.4em;text-align:center}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.timer{font:800 clamp(34px,7vw,52px)/1 var(--display);font-variant-numeric:tabular-nums}
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.best div{border:2px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.best b{font-family:var(--display);font-size:18px}
+.win{border:3px solid var(--gold);border-radius:16px;padding:14px;text-align:center;background:var(--paper)}
+.win .timer{color:var(--gold)}
+
+/* tense colours */
+.t-past{--t:var(--past);--ts:var(--past-soft)} .t-pres{--t:var(--pres);--ts:var(--pres-soft)} .t-cont{--t:var(--cont);--ts:var(--cont-soft)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.legend{grid-template-columns:1fr}}
+.lg{border:2px solid var(--t);background:var(--ts);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.lg h3{color:var(--t);font-size:20px}
+.lg .words{display:flex;flex-wrap:wrap;gap:4px}
+.lg .words span{font:700 13px var(--body);border:1.5px solid var(--t);border-radius:999px;padding:0 8px;background:var(--paper)}
+.lg p{margin:0;font-size:15px}
+
+/* talk */
+.draw{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.draw{grid-template-columns:1fr}}
+.dcard{border:2px dashed var(--ink);border-radius:14px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--paper);padding:12px;text-align:center}
+.dcard .e{font-size:48px;line-height:1}
+.dcard .w{font:800 clamp(30px,6vw,44px)/1 var(--display)}
+.dcard .c{color:var(--muted);font-weight:700}
+.dcard.time{background:var(--soft)}
+.dcard.time.shown{border-style:solid;border-color:var(--t);background:var(--ts)}
+.dcard.time .w{color:var(--ink)}
+.dcard.time.shown .w{color:var(--t)}
+.who{font:800 22px var(--display);text-align:center}
+.who b{color:var(--past)}
+.reveal{border-radius:14px;padding:12px 16px;background:var(--ts);border:2px solid var(--t);display:flex;flex-direction:column;gap:4px}
+.reveal h3{color:var(--t)}
+.reveal .ex{font:700 20px var(--body)}
+.reveal .ex b{color:var(--t)}
+.reveal .form{font-size:15px;color:var(--muted)}
+.sbtn{font:700 14px var(--body);padding:2px 10px;border-radius:999px;border:2px solid currentColor;background:var(--paper);color:inherit;cursor:pointer;vertical-align:middle}
+
+/* detective */
+.q{font:700 clamp(20px,4.4vw,28px)/1.4 var(--body);text-align:center;padding:10px}
+.q mark{background:none;color:inherit;border-radius:6px;padding:0 3px}
+.q.shown mark{background:var(--ts);color:var(--t);outline:2px solid var(--t)}
+.tchoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.tchoices{grid-template-columns:1fr}}
+.tch{font:800 18px var(--display);padding:12px;border-radius:14px;border:3px solid var(--t);background:var(--ts);color:var(--t);cursor:pointer}
+.tch small{display:block;font:700 13px var(--body);color:var(--ink)}
+.tch.wrong{opacity:.35;text-decoration:line-through}
+.tch.right{background:var(--t);color:var(--paper)}
+.tch.right small{color:var(--paper)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.cur{outline:3px solid var(--ink);outline-offset:1px}
+
+/* plan */
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.plan{grid-template-columns:1fr}}
+.plan ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.plan li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;font-size:16px}
+.plan li .m{font:800 14px var(--display);font-variant-numeric:tabular-nums;border:1.5px solid var(--ink);border-radius:8px;text-align:center;padding:2px 0}
+.plan li a{color:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.date-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.date-h span{font:800 14px var(--display);color:var(--past);letter-spacing:.06em;text-transform:uppercase}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Olivia &amp; Greta's Class</h1>
+      <p class="sub">Two cousins, one class. Yesterday, every day and right now! · <a href="actions/" style="color:inherit;font-weight:700">⭐ Olivia and Greta's actions →</a></p>
+    </div>
+    <div class="cousins"><span class="pill">👧🏽 Olivia</span><span class="pill">👧🏼 Greta</span></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="plan" aria-selected="true">🗓️ Plan</button>
+    <button class="tab-btn" role="tab" data-tab="memory" aria-selected="false">🃏 Memory</button>
+    <button class="tab-btn" role="tab" data-tab="race" aria-selected="false">⏱️ Race</button>
+    <button class="tab-btn" role="tab" data-tab="detective" aria-selected="false">🕵️ Which tense?</button>
+    <button class="tab-btn" role="tab" data-tab="talk" aria-selected="false">🗣️ Talk time</button>
+  </nav>
+
+  <!-- PLAN -->
+  <section class="panel" id="p-plan">
+    <div class="plan">
+      <div class="box">
+        <div class="date-h"><h2>Class 1</h2><span>Wednesday 2 December · 60 min</span></div>
+        <ol>
+          <li><span class="m">0–5</span><span><b>Hello cousins!</b> Date and weather. "What did you do yesterday?"</span></li>
+          <li><span class="m">5–15</span><span><a data-go="memory" data-set="A" data-mode="2">Memory · pairs · go, eat, swim, sing</a>. They call a number, you flip. They say both forms aloud.</span></li>
+          <li><span class="m">15–25</span><span><a data-go="memory" data-set="B" data-mode="2">Memory · pairs · see, have, drive, buy</a></span></li>
+          <li><span class="m">25–35</span><span><a data-go="memory" data-set="A" data-mode="3">Memory · trios with pictures</a> (set 1). Picture + today + yesterday.</span></li>
+          <li><span class="m">35–45</span><span><a data-go="detective">Which tense?</a> Sentences 1–6. Find the time word.</span></li>
+          <li><span class="m">45–57</span><span><a data-go="talk">Talk time</a> · mode <b>Tell</b>. Past and present simple.</span></li>
+          <li><span class="m">57–60</span><span>Stars ⭐ and goodbye. Homework: <i>Rex's crazy day</i>.</span></li>
+        </ol>
+      </div>
+      <div class="box">
+        <div class="date-h"><h2>Class 2</h2><span>Monday 14 December · 60 min</span></div>
+        <ol>
+          <li><span class="m">0–5</span><span><b>Warm-up:</b> "What did you do last weekend? What are you doing this week?"</span></li>
+          <li><span class="m">5–15</span><span><a data-go="memory" data-set="B" data-mode="3">Memory · trios</a> (set 2) to remember the verbs.</span></li>
+          <li><span class="m">15–30</span><span><a data-go="race">The Race ⏱️</a>. Each cousin shares her screen and plays. Set 1, set 2, then all 8. Who is faster?</span></li>
+          <li><span class="m">30–40</span><span><a data-go="detective">Which tense?</a> Sentences 7–12.</span></li>
+          <li><span class="m">40–57</span><span><a data-go="talk">Talk time</a> · modes <b>Ask your cousin</b> and <b>Not true!</b> with all three tenses.</span></li>
+          <li><span class="m">57–60</span><span>Race winner 🏆 and Christmas wishes 🎄</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="lg t-past"><h3>⏪ Past simple</h3><div class="words"><span>yesterday</span><span>last night</span><span>last weekend</span><span>last summer</span><span>two days ago</span></div><p>I <b>went</b> · I <b>didn't go</b> · <b>Did</b> you <b>go</b>?</p></div>
+      <div class="lg t-pres"><h3>🔁 Present simple</h3><div class="words"><span>every day</span><span>usually</span><span>always</span><span>sometimes</span><span>on Sundays</span></div><p>I <b>go</b> · she <b>goes</b> · I <b>don't go</b> · <b>Do</b> you <b>go</b>?</p></div>
+      <div class="lg t-cont"><h3>👀 Present continuous</h3><div class="words"><span>now</span><span>right now</span><span>today</span><span>this week</span><span>at the moment</span></div><p>I'<b>m going</b> · she'<b>s going</b> · I'<b>m not going</b> · <b>Are</b> you <b>going</b>?</p></div>
+    </div>
+  </section>
+
+  <!-- MEMORY -->
+  <section class="panel" id="p-memory" hidden>
+    <div class="box">
+      <p class="ins">The cousins take turns and say a <b>number</b>. You flip the cards. A match gives a point and another turn. Say the verb aloud each time!</p>
+      <div class="row sp">
+        <div class="row">
+          <div class="seg" id="m-set" aria-label="verbs"><button data-v="A" aria-pressed="true">Set 1</button><button data-v="B" aria-pressed="false">Set 2</button><button data-v="C" aria-pressed="false">All 8</button></div>
+          <div class="seg" id="m-mode" aria-label="cards"><button data-v="2" aria-pressed="true">Pairs</button><button data-v="3" aria-pressed="false">Trios 🖼️</button></div>
+        </div>
+        <button class="btn main" id="m-new">↺ New game</button>
+      </div>
+      <div class="row sp">
+        <div class="players" id="m-players"></div>
+        <button class="btn" id="m-pass">Pass turn ➜</button>
+      </div>
+      <div class="msg" id="m-msg"></div>
+      <div class="board" id="m-board"></div>
+    </div>
+  </section>
+
+  <!-- RACE -->
+  <section class="panel" id="p-race" hidden>
+    <div class="box">
+      <p class="ins">Share your screen and play alone. The clock starts with your first card. Find all the trios as fast as you can!</p>
+      <div class="row sp">
+        <div class="row">
+          <label for="r-who" class="ins"><b>Player</b></label>
+          <select id="r-who"><option>Olivia</option><option>Greta</option></select>
+          <div class="seg" id="r-set" aria-label="verbs"><button data-v="A" aria-pressed="true">Set 1</button><button data-v="B" aria-pressed="false">Set 2</button><button data-v="C" aria-pressed="false">All 8</button></div>
+          <div class="seg" id="r-mode" aria-label="cards"><button data-v="2" aria-pressed="false">Pairs</button><button data-v="3" aria-pressed="true">Trios 🖼️</button></div>
+        </div>
+        <button class="btn main" id="r-new">↺ Start again</button>
+      </div>
+      <div class="row sp"><span class="timer" id="r-time">0:00.0</span><span class="pill" id="r-moves">0 turns</span></div>
+      <div class="msg" id="r-msg"></div>
+      <div id="r-win" hidden></div>
+      <div class="board" id="r-board"></div>
+    </div>
+    <div class="box">
+      <h2>Best times on this screen</h2>
+      <div class="best" id="r-best"></div>
+      <p class="ins">Each cousin plays on her own computer, so each screen keeps its own times. Ask them to read their time aloud!</p>
+    </div>
+  </section>
+
+  <!-- DETECTIVE -->
+  <section class="panel" id="p-detective" hidden>
+    <div class="box">
+      <p class="ins">Read about the cousins. Find the time word. Which tense is it?</p>
+      <div class="dots" id="d-dots"></div>
+      <div class="q" id="d-q"></div>
+      <div class="tchoices">
+        <button class="tch t-past" data-t="past">⏪ Past simple<small>yesterday, last…</small></button>
+        <button class="tch t-pres" data-t="pres">🔁 Present simple<small>every day, usually…</small></button>
+        <button class="tch t-cont" data-t="cont">👀 Present continuous<small>now, this week…</small></button>
+      </div>
+      <div class="msg" id="d-msg"></div>
+      <div class="row sp"><button class="btn" id="d-prev">← Back</button><button class="btn main" id="d-next">Next ➜</button></div>
+    </div>
+  </section>
+
+  <!-- TALK -->
+  <section class="panel" id="p-talk" hidden>
+    <div class="box">
+      <div class="row sp">
+        <div class="seg" id="t-mode" aria-label="mode"><button data-v="tell" aria-pressed="true">🙋 Tell</button><button data-v="ask" aria-pressed="false">❓ Ask your cousin</button><button data-v="neg" aria-pressed="false">✖ Not true!</button></div>
+        <div class="seg" id="t-tense" aria-label="tenses"><button data-v="all" aria-pressed="true">All tenses</button><button data-v="past" aria-pressed="false">Past</button><button data-v="pres" aria-pressed="false">Present</button><button data-v="cont" aria-pressed="false">Now</button></div>
+      </div>
+      <div class="players" id="t-players"></div>
+      <div class="who" id="t-who"></div>
+      <div class="draw">
+        <div class="dcard" id="t-verb"></div>
+        <div class="dcard time" id="t-time"></div>
+      </div>
+      <div class="row sp">
+        <button class="btn main" id="t-draw">🎲 New cards</button>
+        <div class="row"><button class="btn" id="t-show">💡 Show the answer</button><button class="btn" id="t-point">⭐ +1 point</button></div>
+      </div>
+      <div id="t-reveal" hidden></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+function speak(t){if(!canSpeak)return;try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const seg=(id,cb)=>{const el=$(id);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb&&cb(b.dataset.v)})};
+const segVal=id=>$(id).querySelector('[aria-pressed="true"]').dataset.v;
+const segSet=(id,v)=>$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v));
+
+/* ---------- tabs ---------- */
+const TABS=["plan","memory","race","detective","talk"];
+function showTab(t){if(!TABS.includes(t))t="plan";
+  document.querySelectorAll(".tab-btn").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  TABS.forEach(x=>$("p-"+x).hidden=x!==t);}
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab;showTab(b.dataset.tab)});
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+
+/* ---------- verbs ---------- */
+const CARDS={A:["go","eat","swim","sing"],B:["see","have","drive","buy"]};
+const VERBS={
+  go:{p:"went",s:"goes",i:"going",e:"🚶‍♀️🏫",o:"to the park"},
+  eat:{p:"ate",s:"eats",i:"eating",e:"🍕",o:"pizza"},
+  swim:{p:"swam",s:"swims",i:"swimming",e:"🏊‍♀️",o:"in the pool"},
+  sing:{p:"sang",s:"sings",i:"singing",e:"🎤🎶",o:"songs"},
+  see:{p:"saw",s:"sees",i:"seeing",e:"👀👵",o:"my grandma"},
+  have:{p:"had",s:"has",i:"having",e:"🥞☕",o:"breakfast"},
+  drive:{p:"drove",s:"drives",i:"driving",e:"🚗",o:"a go-kart"},
+  buy:{p:"bought",s:"buys",i:"buying",e:"🛍️",o:"sweets"},
+  wear:{p:"wore",s:"wears",i:"wearing",e:"🧥",o:"a jacket"},
+  drink:{p:"drank",s:"drinks",i:"drinking",e:"🥤",o:"juice"},
+  make:{p:"made",s:"makes",i:"making",e:"🎂",o:"a cake"},
+  write:{p:"wrote",s:"writes",i:"writing",e:"✍️",o:"a story"},
+  take:{p:"took",s:"takes",i:"taking",e:"📸",o:"photos"},
+  ride:{p:"rode",s:"rides",i:"riding",e:"🚲",o:"a bike"},
+  run:{p:"ran",s:"runs",i:"running",e:"🏃‍♀️",o:"in the park"},
+  give:{p:"gave",s:"gives",i:"giving",e:"🎁",o:"presents"},
+};
+
+/* ---------- memory engine ---------- */
+function memoryGame({board,msg,set,mode,race,onMatch,onMiss,onDone,onFirst}){
+  const verbs=set==="C"?[...CARDS.A,...CARDS.B]:CARDS[set];
+  const kinds=mode===3?["t","y","p"]:["t","y"];
+  let deck=shuffle(verbs.flatMap(v=>kinds.map(k=>({v,k}))));
+  const n=deck.length, cols=n>16?6:4;
+  board.style.setProperty("--cols",cols);
+  board.innerHTML=deck.map((c,i)=>{
+    const V=VERBS[c.v];
+    const face=c.k==="p"?`<span class="tag">picture</span><span class="e">${V.e}</span>`
+      :`<span class="tag">${c.k==="t"?"today":"yesterday"}</span><span class="w">${c.k==="t"?c.v:V.p}</span>`;
+    return `<button class="card" data-i="${i}" aria-label="card ${i+1}"><span class="in"><span class="b">${i+1}</span><span class="f ${c.k==="y"?"y":""}">${face}</span></span></button>`;
+  }).join("");
+  let open=[],lock=false,found=0,started=false;
+  const els=[...board.querySelectorAll(".card")];
+  els.forEach(el=>el.onclick=()=>{
+    if(lock||el.classList.contains("up"))return;
+    if(!started){started=true;onFirst&&onFirst()}
+    const c=deck[+el.dataset.i]; el.classList.add("up");
+    el.setAttribute("aria-label",c.k==="p"?"picture "+c.v:(c.k==="t"?c.v:VERBS[c.v].p));
+    if(!race) speak(c.k==="p"?"":(c.k==="t"?c.v:VERBS[c.v].p));
+    open.push(el);
+    if(open.length<mode)return;
+    const vs=open.map(e=>deck[+e.dataset.i].v);
+    if(vs.every(v=>v===vs[0])){
+      open.forEach(e=>{e.classList.add("done");e.disabled=true});
+      found++; const V=VERBS[vs[0]];
+      msg.textContent=`✔ ${vs[0]} → ${V.p}`; msg.className="msg ok";
+      speak(`${vs[0]}. ${V.p}`);
+      open=[]; onMatch&&onMatch(vs[0]);
+      if(found===verbs.length) onDone&&onDone();
+    } else {
+      lock=true; open.forEach(e=>e.classList.add("miss"));
+      msg.textContent="✖ Not a match. Remember the numbers!"; msg.className="msg bad";
+      onMiss&&onMiss();
+      setTimeout(()=>{open.forEach(e=>{e.classList.remove("up","miss");e.setAttribute("aria-label","card "+(+e.dataset.i+1))});open=[];lock=false},race?900:1800);
+    }
+  });
+}
+
+/* ---------- memory (teacher flips) ---------- */
+const PLAYERS=["Olivia","Greta"];
+let mScore=[0,0],mTurn=0;
+function mPlayers(){$("m-players").innerHTML=PLAYERS.map((p,i)=>`<div class="pl ${i===mTurn?"turn":""}"><span>${i?"👧🏼":"👧🏽"} ${p}${i===mTurn?"<small>your turn!</small>":""}</span><span class="pts">${mScore[i]}</span></div>`).join("")}
+function mNew(){
+  mScore=[0,0];mTurn=0;mPlayers();
+  $("m-msg").textContent=`${PLAYERS[mTurn]}, say a number!`;$("m-msg").className="msg";
+  memoryGame({board:$("m-board"),msg:$("m-msg"),set:segVal("m-set"),mode:+segVal("m-mode"),race:false,
+    onMatch:()=>{mScore[mTurn]++;mPlayers();setTimeout(()=>{$("m-msg").textContent+=` · ${PLAYERS[mTurn]}, again!`},10)},
+    onMiss:()=>{setTimeout(()=>{mTurn=1-mTurn;mPlayers();$("m-msg").textContent=`${PLAYERS[mTurn]}, say a number!`;$("m-msg").className="msg"},1800)},
+    onDone:()=>{const w=mScore[0]===mScore[1]?"It's a tie! 🤝":`${PLAYERS[mScore[0]>mScore[1]?0:1]} wins! 🏆`;
+      setTimeout(()=>{$("m-msg").textContent=`${w} ${mScore[0]} – ${mScore[1]}`;$("m-msg").className="msg ok"},300)}});
+}
+seg("m-set",mNew);seg("m-mode",mNew);$("m-new").onclick=mNew;
+$("m-pass").onclick=()=>{mTurn=1-mTurn;mPlayers();$("m-msg").textContent=`${PLAYERS[mTurn]}, say a number!`;$("m-msg").className="msg"};
+
+/* ---------- race ---------- */
+let rStart=0,rRaf=0,rMoves=0;
+const fmt=ms=>{const s=ms/1000;return `${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,"0")}`};
+const setName=v=>({A:"Set 1",B:"Set 2",C:"All 8"})[v];
+function rBest(){
+  const b=store.get("og-race",{}), rows=[];
+  ["Olivia","Greta"].forEach(p=>["A","B","C"].forEach(s=>["3","2"].forEach(m=>{const k=`${p}|${s}|${m}`;if(b[k])rows.push(`<div>${p==="Olivia"?"👧🏽":"👧🏼"} <b>${p}</b> · ${setName(s)} · ${m==="3"?"trios":"pairs"}<br><b>${fmt(b[k])}</b></div>`)})));
+  $("r-best").innerHTML=rows.join("")||`<div>No times yet. Ready, steady, go! 🏁</div>`;
+}
+function rNew(){
+  cancelAnimationFrame(rRaf);rStart=0;rMoves=0;$("r-time").textContent="0:00.0";$("r-moves").textContent="0 turns";$("r-win").hidden=true;
+  $("r-msg").textContent="Tap any card to start the clock!";$("r-msg").className="msg";
+  const tick=()=>{$("r-time").textContent=fmt(performance.now()-rStart);rRaf=requestAnimationFrame(tick)};
+  const turn=()=>{rMoves++;$("r-moves").textContent=rMoves+" turns"};
+  memoryGame({board:$("r-board"),msg:$("r-msg"),set:segVal("r-set"),mode:+segVal("r-mode"),race:true,
+    onFirst:()=>{rStart=performance.now();tick()},onMatch:turn,onMiss:turn,
+    onDone:()=>{cancelAnimationFrame(rRaf);const t=performance.now()-rStart;$("r-time").textContent=fmt(t);
+      const who=$("r-who").value,k=`${who}|${segVal("r-set")}|${segVal("r-mode")}`,b=store.get("og-race",{}),rec=!b[k]||t<b[k];
+      if(rec){b[k]=Math.round(t);store.set("og-race",b)}
+      $("r-win").innerHTML=`<div class="win"><div class="timer">${fmt(t)}</div><div style="font:800 20px var(--display)">${rec?"🏆 New best time, ":"Well done, "}${who}! ${rMoves} turns</div><p class="ins">Now say all the verbs: go → went, eat → ate…</p></div>`;
+      $("r-win").hidden=false;rBest()}});
+}
+seg("r-set",rNew);seg("r-mode",rNew);$("r-new").onclick=rNew;$("r-who").onchange=rNew;
+
+/* ---------- detective ---------- */
+const DQ=[
+  ["<mark>Yesterday</mark> Olivia swam in the lake.","past"],
+  ["Greta <mark>usually</mark> eats pizza on Fridays.","pres"],
+  ["<mark>Look!</mark> Olivia is singing in the shower.","cont"],
+  ["<mark>Last night</mark> Greta saw a funny film.","past"],
+  ["<mark>Right now</mark>, the cousins are having lunch together.","cont"],
+  ["Olivia goes to school by bus <mark>every day</mark>.","pres"],
+  ["Greta's dad drove them to the beach <mark>last summer</mark>.","past"],
+  ["<mark>This week</mark> Greta is buying Christmas presents.","cont"],
+  ["Olivia <mark>always</mark> has breakfast with her grandma <mark>on Sundays</mark>.","pres"],
+  ["Did Greta go to the park <mark>last weekend</mark>?","past"],
+  ["Are you swimming <mark>today</mark>, Olivia?","cont"],
+  ["The cousins <mark>sometimes</mark> sing Christmas songs together.","pres"],
+];
+const TN={past:"Past simple",pres:"Present simple",cont:"Present continuous"};
+let dk=0,dres=[];
+function dDraw(){
+  const [s,t]=DQ[dk];
+  $("d-dots").innerHTML=DQ.map((_,n)=>`<span class="dot ${dres[n]||""} ${n===dk?"cur":""}"></span>`).join("");
+  $("d-q").className="q t-"+t;$("d-q").innerHTML=`${dk+1}. ${s}`;
+  $("d-msg").textContent="";$("d-msg").className="msg";
+  document.querySelectorAll(".tch").forEach(b=>{b.classList.remove("wrong","right");b.disabled=false});
+  $("d-prev").disabled=dk===0;$("d-next").textContent=dk<DQ.length-1?"Next ➜":"Start again ↺";
+}
+document.querySelectorAll(".tch").forEach(b=>b.onclick=()=>{
+  const t=DQ[dk][1];
+  if(b.dataset.t===t){b.classList.add("right");document.querySelectorAll(".tch").forEach(x=>x.disabled=true);
+    $("d-q").classList.add("shown");dres[dk]=dres[dk]||"ok";
+    $("d-msg").textContent=`✔ ${TN[t]}! Look at the time word.`;$("d-msg").className="msg ok";
+    speak($("d-q").textContent.replace(/^\d+\.\s*/,""));
+    $("d-dots").innerHTML=DQ.map((_,n)=>`<span class="dot ${dres[n]||""} ${n===dk?"cur":""}"></span>`).join("");
+  } else {b.classList.add("wrong");b.disabled=true;dres[dk]="bad";$("d-msg").textContent="Look for the time word! 🔎";$("d-msg").className="msg bad"}
+});
+$("d-next").onclick=()=>{if(dk<DQ.length-1)dk++;else{dk=0;dres=[]}dDraw()};
+$("d-prev").onclick=()=>{if(dk>0){dk--;dDraw()}};
+
+/* ---------- talk time ---------- */
+const TIMES={
+  past:["yesterday","last night","last weekend","last summer","two days ago"],
+  pres:["every day","usually","always","sometimes","on Sundays"],
+  cont:["now","right now","today","this week","at the moment"],
+};
+const MID=["usually","always","sometimes"];
+let tScore=[0,0],tTurn=0,cur=null;
+function tPlayers(){$("t-players").innerHTML=PLAYERS.map((p,i)=>`<div class="pl ${i===tTurn?"turn":""}"><span>${i?"👧🏼":"👧🏽"} ${p}</span><span class="pts">${tScore[i]}</span></div>`).join("")}
+function sentence(v,t,w,mode){
+  const V=VERBS[v],o=V.o,mid=MID.includes(w);
+  if(t==="past"){
+    if(mode==="tell")return [`I <b>${V.p}</b> ${o} ${w}.`];
+    if(mode==="neg")return [`I <b>didn't ${v}</b> ${o} ${w}.`];
+    return [`<b>Did</b> you <b>${v}</b> ${o} ${w}?`,"Yes, I did. / No, I didn't."];
+  }
+  if(t==="pres"){
+    if(mode==="tell")return [mid?`I ${w} <b>${v}</b> ${o}.`:`I <b>${v}</b> ${o} ${w}.`];
+    if(mode==="neg")return [mid?`I <b>don't ${w==="always"?"always":"usually"} ${v}</b> ${o}.`:`I <b>don't ${v}</b> ${o} ${w}.`];
+    return [mid?`<b>Do</b> you ${w} <b>${v}</b> ${o}?`:`<b>Do</b> you <b>${v}</b> ${o} ${w}?`,"Yes, I do. / No, I don't."];
+  }
+  if(mode==="tell")return [`I'<b>m ${V.i}</b> ${o} ${w}.`];
+  if(mode==="neg")return [`I'<b>m not ${V.i}</b> ${o} ${w}.`];
+  return [`<b>Are</b> you <b>${V.i}</b> ${o} ${w}?`,"Yes, I am. / No, I'm not."];
+}
+const FORM={past:"I went · I didn't go · Did you go?",pres:"I go · she goes · I don't go · Do you go?",cont:"I'm going · she's going · I'm not going · Are you going?"};
+function tDraw(){
+  const mode=segVal("t-mode"),tf=segVal("t-tense");
+  const t=tf==="all"?shuffle(["past","pres","cont"])[0]:tf;
+  const v=shuffle(Object.keys(VERBS).filter(x=>!cur||x!==cur.v))[0];
+  const w=shuffle(TIMES[t])[0]; cur={v,t,w,mode};
+  const me=PLAYERS[tTurn],other=PLAYERS[1-tTurn];
+  $("t-who").innerHTML=mode==="ask"?`<b>${me}</b>, ask ${other} a question! Then ${other} answers.`
+    :mode==="neg"?`<b>${me}</b>, say something you <u>didn't / don't / aren't</u> do!`:`<b>${me}</b>, tell us about you!`;
+  const V=VERBS[v];
+  $("t-verb").innerHTML=`<span class="e">${V.e}</span><span class="w">${v}</span><span class="c">${V.o}</span>`;
+  $("t-time").className="dcard time t-"+t;
+  $("t-time").innerHTML=`<span class="c">⏰ when?</span><span class="w">${w}</span><span class="c">Which tense? 🤔</span>`;
+  $("t-reveal").hidden=true;tPlayers();
+}
+$("t-show").onclick=()=>{
+  if(!cur)return;const [s,a]=sentence(cur.v,cur.t,cur.w,cur.mode),plain=s.replace(/<[^>]+>/g,"");
+  $("t-time").classList.add("shown");
+  $("t-reveal").className="reveal t-"+cur.t;
+  $("t-reveal").innerHTML=`<h3>${({past:"⏪",pres:"🔁",cont:"👀"})[cur.t]} ${TN[cur.t]}</h3><div class="ex">${s} ${canSpeak?`<button class="sbtn" id="t-say">🔊</button>`:""}</div>${a?`<div>${a}</div>`:""}<div class="form">${FORM[cur.t]}</div>`;
+  $("t-reveal").hidden=false; const sb=$("t-say"); if(sb) sb.onclick=()=>speak(plain);
+};
+$("t-point").onclick=()=>{tScore[tTurn]++;tTurn=1-tTurn;tDraw()};
+$("t-draw").onclick=()=>{tTurn=1-tTurn;tDraw()};
+seg("t-mode",()=>tDraw());seg("t-tense",()=>tDraw());
+
+/* ---------- plan links ---------- */
+document.querySelectorAll("[data-go]").forEach(a=>{a.tabIndex=0;a.setAttribute("role","button");
+  const go=()=>{const t=a.dataset.go;
+    if(t==="memory"){segSet("m-set",a.dataset.set);segSet("m-mode",a.dataset.mode);mNew()}
+    location.hash=t;showTab(t);window.scrollTo(0,0)};
+  a.onclick=go;a.onkeydown=e=>{if(e.key==="Enter")go()}});
+
+mNew();rNew();rBest();dDraw();tDraw();
+showTab(location.hash.slice(1));
+</script>
+
+</body>
+</html>

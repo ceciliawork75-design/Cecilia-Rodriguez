@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every Day or Now?</title>
+<style>[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap">
+<style>
+/* Layout: one big card in the centre, a game strip on top (progress + score), two-step play inside the card */
+:root{
+  --bg:#eaf3fb; --card:#ffffff; --ink:#1d2f45; --muted:#5d7189;
+  --daily:#2f6fd6; --daily-soft:#dce8fb;
+  --now:#e0632f; --now-soft:#fde5d9;
+  --ok:#1f9a5c; --bad:#c8364a; --line:#c9d8e8;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1b2a; --card:#18283c; --ink:#e7f0fa; --muted:#9db0c6;
+  --daily:#79a8f5; --daily-soft:#1d3456; --now:#f59a6f; --now-soft:#4a2a1d;
+  --ok:#4fd08f; --bad:#f07786; --line:#2c425c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1b2a; --card:#18283c; --ink:#e7f0fa; --muted:#9db0c6;
+  --daily:#79a8f5; --daily-soft:#1d3456; --now:#f59a6f; --now-soft:#4a2a1d;
+  --ok:#4fd08f; --bad:#f07786; --line:#2c425c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px);margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.score{display:flex;gap:10px;font-family:var(--display);font-weight:600}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.cur{outline:3px solid var(--ink);outline-offset:1px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);display:flex;flex-direction:column;gap:20px;box-shadow:0 8px 0 var(--line)}
+.step{font-family:var(--display);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:14px}
+.sentence{font-family:var(--display);font-weight:600;font-size:clamp(22px,5vw,32px);line-height:1.4;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em}
+.w{border-radius:8px;padding:0 4px;cursor:pointer;border:2px dashed transparent;background:none;font:inherit;color:inherit}
+.w:hover,.w:focus-visible{border-color:var(--line);outline:none}
+.w.hit{background:var(--daily-soft);color:var(--daily);border-color:var(--daily)}
+.w.hit.now{background:var(--now-soft);color:var(--now);border-color:var(--now)}
+.w.miss{animation:shake .35s}
+.blank{min-width:7ch;border-bottom:3px solid var(--ink);text-align:center;color:var(--muted)}
+.blank.filled{color:var(--ok);border-color:var(--ok)}
+.verb{font-style:italic;color:var(--muted);font-family:var(--body);font-weight:700;font-size:.75em}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{font-family:var(--display);font-weight:800;font-size:22px;border-radius:16px;padding:16px 10px;cursor:pointer;border:3px solid;display:flex;flex-direction:column;align-items:center;gap:2px}
+.choice small{font-family:var(--body);font-weight:700;font-size:14px}
+.choice.daily{background:var(--daily-soft);border-color:var(--daily);color:var(--daily)}
+.choice.now{background:var(--now-soft);border-color:var(--now);color:var(--now)}
+.choice:disabled{opacity:.45;cursor:default}
+.choice.picked{opacity:1;box-shadow:0 0 0 4px var(--card),0 0 0 7px currentColor}
+.answer{display:flex;flex-wrap:wrap;gap:10px}
+.answer input{flex:1 1 220px;min-width:0;font:700 22px var(--body);padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+.answer input:focus{outline:none;border-color:var(--daily)}
+button.main{font-family:var(--display);font-weight:800;font-size:20px;padding:12px 22px;border-radius:14px;border:0;background:var(--ink);color:var(--card);cursor:pointer}
+button.ghost{font-family:var(--display);font-weight:600;font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--daily);outline-offset:2px}
+.feedback{font-weight:700;font-size:18px;min-height:1.4em}
+.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.rule{background:var(--bg);border-radius:14px;padding:12px 16px;color:var(--ink);font-size:16px;line-height:1.5}
+.rule b.d{color:var(--daily)} .rule b.n{color:var(--now)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.teacher{display:flex;flex-wrap:wrap;gap:8px}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.big{font-family:var(--display);font-weight:800;font-size:56px;line-height:1}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.w.miss{animation:none}}
+@media (max-width:420px){.choices{grid-template-columns:1fr}}
+/* Tabs */
+:root{--past:#8a4fd1;--past-soft:#ece1fa;--t:#2f6fd6;--d:#1f9a5c;--id:#e0632f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--past:#b996f0;--past-soft:#2f2347;--t:#79a8f5;--d:#4fd08f;--id:#f59a6f}}
+:root[data-theme="dark"]{--past:#b996f0;--past-soft:#2f2347;--t:#79a8f5;--d:#4fd08f;--id:#f59a6f}
+.tabs{display:flex;gap:6px;border-bottom:3px solid var(--line);flex-wrap:wrap}
+.tab-btn{font-family:var(--display);font-weight:800;font-size:18px;padding:10px 18px;border:3px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-bottom:-3px}
+.tab-btn[aria-selected="true"]{background:var(--card);color:var(--ink)}
+.tab{display:flex;flex-direction:column;gap:16px}
+.sec-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;margin:0}
+.num{width:30px;height:30px;border-radius:50%;background:var(--past);color:var(--card);display:grid;place-items:center;font-size:17px;flex:none}
+.inst{color:var(--muted);margin:-8px 0 0;line-height:1.5}
+.inst b{color:var(--ink)}
+.line-in{font:700 18px var(--body);padding:6px 10px;border:0;border-bottom:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px 8px 0 0;min-width:0;width:9ch}
+.line-in:focus{outline:none;border-bottom-color:var(--past)}
+.line-in.ok{border-bottom-color:var(--ok);color:var(--ok)}
+.line-in.bad{border-bottom-color:var(--bad);color:var(--bad)}
+select.line-in{width:auto;cursor:pointer}
+.datebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:18px;font-weight:700}
+.weather{display:flex;gap:6px;flex-wrap:wrap}
+.wx{font-size:24px;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.wx[aria-pressed="true"]{border-color:var(--past);background:var(--past-soft);box-shadow:0 0 0 3px var(--past-soft)}
+.tm{display:grid;grid-template-columns:1fr 1.4fr;gap:10px 18px;align-items:center;font-size:18px}
+.tm .today{color:var(--muted)}
+.tm .yest{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tm .yest .line-in{width:11ch}
+@media (max-width:560px){.tm{grid-template-columns:1fr}.tm .today{margin-top:8px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font:800 19px var(--display);padding:6px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.chip.miss{animation:shake .35s;border-color:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+.col{border:3px solid;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:var(--card);min-height:150px;text-align:left;font:inherit;color:var(--ink)}
+.col.t{border-color:var(--t)} .col.d{border-color:var(--d)} .col.id{border-color:var(--id)}
+.col h3{margin:0;font:800 19px var(--display)}
+.col.t h3{color:var(--t)} .col.d h3{color:var(--d)} .col.id h3{color:var(--id)}
+.col .ex{font-size:14px;color:var(--muted);font-weight:700}
+.col .placed{font-weight:700;font-size:18px;color:var(--ok);border-bottom:2px solid var(--line);padding-bottom:2px}
+.sentence-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:18px;line-height:2}
+.sentence-line .wide{width:16ch;flex:1 1 14ch}
+.helper{background:var(--past-soft);border-radius:14px;padding:12px 16px;font-size:15px;line-height:1.6}
+.helper b{color:var(--past)}
+.mini{font-size:15px;padding:6px 12px}
+.prog{background:var(--past-soft);color:var(--past);border-color:var(--past)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt{font:800 22px var(--display);padding:12px 10px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.wrong{border-color:var(--bad);color:var(--bad);opacity:.6;text-decoration:line-through;cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok);color:var(--card)}
+.tm .yest select.line-in{width:auto}
+.o-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.o-steps{grid-template-columns:1fr 1fr}}
+.o-step{display:flex;align-items:center;gap:8px;font:800 16px var(--display);padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;text-align:left}
+.o-step span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:14px}
+.o-step[aria-pressed="true"]{border-color:var(--past);color:var(--ink);background:var(--past-soft)}
+.o-step[aria-pressed="true"] span{background:var(--past);color:var(--card)}
+.o-stage{display:flex;flex-direction:column;gap:16px}
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.dcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.dcard:hover{border-color:var(--past)}
+.dcard .e{font-size:38px;line-height:1.2}
+.dcard .vb{font:800 21px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.dcard .ph{font-size:14px;color:var(--muted)}
+.dcard .sd{font-size:14px;font-weight:700;color:var(--past)}
+.dcard .col2{font-size:13px;color:var(--muted)}
+.oq{display:flex;flex-direction:column;gap:14px}
+.oq-prompt{font:600 clamp(20px,4.6vw,27px)/1.45 var(--display);text-align:center}
+.oq-prompt .gap{display:inline-block;min-width:6ch;border-bottom:3px solid var(--ink);color:var(--muted)}
+.oq-prompt .big{display:block;font:800 clamp(40px,10vw,58px)/1.1 var(--display);color:var(--past)}
+.pron{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;font:700 16px var(--body);color:var(--muted)}
+.pron b{color:var(--past)}
+.sbtn{font:700 15px var(--body);padding:4px 12px;border-radius:999px;border:2px solid var(--past);background:var(--card);color:var(--past);cursor:pointer}
+[hidden]{display:none!important}
+.pics.pics3{grid-template-columns:repeat(3,1fr);max-width:540px}
+.pics.pics3 .pic{font-size:clamp(40px,11vw,64px)}
+.oq .opts{max-width:540px;width:100%;margin:0 auto;grid-template-columns:repeat(3,1fr)}
+@media (max-width:420px){.oq .opts{grid-template-columns:1fr}}
+.oq .opt{font-size:20px}
+.oq-after{background:var(--past-soft);border-radius:14px;padding:10px 14px;text-align:center;font-size:18px;line-height:1.5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px}
+.oq-after b{color:var(--past)}
+.oq .feedback{text-align:center}
+.oq-foot{display:flex;justify-content:center}
+.builder{display:flex;flex-wrap:wrap;gap:8px}
+.builder select.line-in{width:auto;font-size:17px}
+.bd-out{font:700 clamp(22px,5vw,30px)/1.4 var(--display);color:var(--ink);background:var(--bg);border-radius:14px;padding:14px 16px;text-align:center}
+.bd-out b{color:var(--past)}
+.bd-ans{color:var(--muted);font-weight:700}
+.intro{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font-size:17px;line-height:1.5}
+.big-av{width:56px;height:56px;font-size:30px;background:var(--daily-soft);border-color:var(--daily)}
+.tbl-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:17px;min-width:520px}
+.cmp th{text-align:left;font:700 15px var(--body);color:var(--muted);padding:4px 10px}
+.cmp th b{color:var(--ink)}
+.cmp td{padding:10px 12px;background:var(--bg)}
+.cmp td.tn{font:800 14px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--past);background:none;padding-left:0}
+.cmp td.ty{font-weight:800;width:2.2em;text-align:center;border-radius:10px 0 0 10px}
+.cmp td:last-child{border-radius:0 10px 10px 0}
+.cmp td.s{cursor:pointer}
+.cmp td.s:hover{background:var(--past-soft)}
+.cmp td.s b{color:var(--past)}
+.cmp tr.gapr td{padding:2px}
+.be-tbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
+.who-tag{display:block;font:700 16px var(--body);color:var(--muted);margin-top:4px}
+.chat{gap:16px}
+.bub{display:flex;gap:10px;align-items:flex-end;max-width:94%}
+.bub.v{align-self:flex-end;flex-direction:row-reverse}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--now-soft);border:2px solid var(--now)}
+.bub.v .av{background:var(--daily-soft);border-color:var(--daily)}
+.say{min-width:0;background:var(--now-soft);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:18px;line-height:2}
+.bub.v .say{background:var(--daily-soft);border-radius:18px 18px 4px 18px}
+.say .who{display:block;font:800 14px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.say select.line-in{width:auto;font-size:17px;padding:2px 6px;background:var(--card)}
+.c-hint{display:block;font-size:14px;font-weight:700;line-height:1.4;color:var(--bad)}
+.c-hint.ok{color:var(--ok)}
+.scene{text-align:center;color:var(--muted);font-style:italic;font-size:15px}
+.ww-rule{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:17px}
+.ww-list{display:flex;flex-direction:column;gap:14px}
+.ww-item{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+.ww-item:last-child{border-bottom:0;padding-bottom:0}
+.ww-s{font:600 clamp(19px,4.4vw,24px)/1.4 var(--display)}
+.ww-s .clue{display:block;font:700 16px var(--body);color:var(--muted)}
+.ww-s .gap{display:inline-block;min-width:5.5ch;border-bottom:3px solid var(--ink);text-align:center;color:var(--muted)}
+.ww-s .gap.done{color:var(--ok);border-color:var(--ok)}
+.ww-opts{display:flex;flex-wrap:wrap;gap:8px}
+.ww-opts .opt{font-size:18px;padding:6px 16px;flex:0 0 auto}
+.ww-item .feedback{font-size:15px;min-height:0}
+.pic-word{text-align:center;font:800 clamp(40px,10vw,60px)/1 var(--display);color:var(--past)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:460px;width:100%;margin:0 auto}
+.pic{aspect-ratio:1;max-width:100%;border-radius:20px;border:3px solid var(--line);background:var(--bg);cursor:pointer;font-size:clamp(48px,14vw,84px);display:grid;place-items:center;line-height:1}
+.pic:hover:not(:disabled){border-color:var(--ink)}
+.pic.right{border-color:var(--ok);background:var(--past-soft);box-shadow:0 0 0 4px var(--ok)}
+.pic.wrong{border-color:var(--bad);opacity:.4;animation:shake .35s}
+@media (prefers-reduced-motion:reduce){.pic.wrong{animation:none}}
+</style>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn" role="tab" id="tb-now" aria-selected="true" data-tab="now">❄️ Every day or now?</button>
+    <button class="tab-btn" role="tab" id="tb-past" aria-selected="false" data-tab="past">⏪ Today and yesterday</button>
+    <button class="tab-btn" role="tab" id="tb-was" aria-selected="false" data-tab="was">🕰️ Was or were?</button>
+    <button class="tab-btn" role="tab" id="tb-peru" aria-selected="false" data-tab="peru">🦙 Cousins in Peru</button>
+    <button class="tab-btn" role="tab" id="tb-olivia" aria-selected="false" data-tab="olivia">⭐ Olivia's actions</button>
+    <button class="tab-btn" role="tab" id="tb-greta" aria-selected="false" data-tab="greta">🌼 Greta's actions</button>
+    <button class="tab-btn" role="tab" id="tb-both" aria-selected="false" data-tab="both">👭 Olivia and Greta's actions</button>
+    <button class="tab-btn" role="tab" id="tb-cont" aria-selected="false" data-tab="cont">🎉 Right now!</button>
+  </nav>
+  <section class="tab" id="tab-now">
+  <header>
+    <div>
+      <h1>Every day or now?</h1>
+      <p class="sub">Find the time word, choose, then write the verb.</p>
+    </div>
+    <div class="score"><span class="pill" id="stars">⭐ 0</span><span class="pill" id="count">1 / 12</span></div>
+  </header>
+  <div class="dots" id="dots"></div>
+  <main class="card" id="card"></main>
+  <div class="row">
+    <div class="teacher">
+      <button class="ghost" id="hint">💡 Hint</button>
+      <button class="ghost" id="reveal">👀 Show answer</button>
+      <button class="ghost" id="skip">Skip ➜</button>
+    </div>
+    <button class="ghost" id="restart">↺ Start again</button>
+  </div>
+  </section>
+
+  <section class="tab" id="tab-past" hidden>
+    <header>
+      <div>
+        <h1>Today and yesterday</h1>
+        <p class="sub">Travel to yesterday with the past simple.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="pprog">✔ 0 / 26</span></div>
+    </header>
+
+    <div class="card">
+      <div class="datebar">
+        Today is
+        <select class="line-in" id="d-wd" aria-label="day"><option value="">day</option></select>,
+        the <select class="line-in num-sel" id="d-num" aria-label="number"><option value="">number</option></select>
+        of <select class="line-in" id="d-mo" aria-label="month"><option value="">month</option></select> 2026.
+        <button class="ghost mini" id="d-check">Check</button>
+      </div>
+      <div class="row">
+        <div class="weather" id="wx" aria-label="weather"></div>
+        <span class="feedback" id="d-fb"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">1</span>The time machine</h2>
+      <p class="inst">Travel to yesterday! Write the verb in the past: <b>play → played</b>, <b>study → studied</b>.</p>
+      <div class="tm" id="tm"></div>
+      <div class="row">
+        <div class="teacher"><button class="ghost mini" id="tm-rule">💡 Rules</button><button class="ghost mini" id="tm-show">👀 Show answers</button></div>
+        <span class="feedback" id="tm-fb"></span>
+      </div>
+      <div class="helper" id="tm-help" hidden>
+        <b>Most verbs:</b> + ed → play<b>ed</b>, watch<b>ed</b> · <b>Ends in e:</b> + d → dance<b>d</b> ·
+        <b>Consonant + y:</b> y → ied → stud<b>ied</b> · <b>Vowel + y:</b> + ed → play<b>ed</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">2</span>What does it mean?</h2>
+      <p class="inst">Read the verb and tap the right picture.</p>
+      <div class="dots" id="pic-dots"></div>
+      <div class="pic-word" id="pic-word"></div>
+      <div class="pics" id="pics"></div>
+      <div class="feedback" id="pic-fb"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">3</span>Three -ed sounds</h2>
+      <p class="inst">Tap a verb, say it aloud in the past, then tap the right sound column.</p>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="justify-content:center"><button class="ghost mini" id="say" hidden>🔊 Listen</button><span class="feedback" id="snd-fb"></span></div>
+      <div class="cols">
+        <button class="col t" data-s="t"><h3>/t/ tap the table</h3><span class="ex">jump → jumped</span><div class="placed-list"></div></button>
+        <button class="col d" data-s="d"><h3>/d/ one clap</h3><span class="ex">open → opened</span><div class="placed-list"></div></button>
+        <button class="col id" data-s="id"><h3>/ɪd/ two claps</h3><span class="ex">start → start-ed</span><div class="placed-list"></div></button>
+      </div>
+      <div class="helper"><b>/ɪd/</b> only after <b>t</b> or <b>d</b> (wan<b>t</b>ed, nee<b>d</b>ed) · <b>/t/</b> after p, k, s, sh, ch (jum<b>p</b>ed) · <b>/d/</b> the rest (play<b>ed</b>)</div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">4</span>Dates in the past</h2>
+      <div class="helper"><b>Ordinal numbers:</b> 1st · 2nd · 3rd · 4th … 11th · 12th · 13th … 21st · 22nd · 23rd … 31st</div>
+      <div class="sentence-line">
+        Yesterday was <select class="line-in" id="y-wd" aria-label="weekday"><option value="">day</option></select>,
+        the <select class="line-in num-sel" id="y-num" aria-label="date"><option value="">nº</option></select><select class="line-in suf-sel" id="y-suf" aria-label="ending"><option value="">__</option></select>
+        of <select class="line-in" id="y-mo" aria-label="month"><option value="">month</option></select>.
+        <button class="ghost mini" id="y-check">Check</button>
+      </div>
+      <div class="feedback" id="y-fb"></div>
+      <div class="sentence-line">
+        My last birthday was on the <select class="line-in num-sel" id="b-num" aria-label="birthday number"><option value="">nº</option></select><select class="line-in suf-sel" id="b-suf" aria-label="ending"><option value="">__</option></select>
+        of <select class="line-in" id="b-mo" aria-label="birthday month"><option value="">month</option></select>.
+        <button class="ghost mini" id="b-check">Check</button>
+      </div>
+      <div class="feedback" id="b-fb"></div>
+      <div class="sentence-line">
+        On my birthday I played <select class="line-in" id="p-sel" aria-label="what you played"><option value="">choose</option><option>football</option><option>with my friends</option><option>video games</option><option>hide and seek</option><option>board games</option><option>tag</option><option>with my new toy</option><option value="other">other…</option></select>
+        <input class="line-in wide" id="p-txt" placeholder="write it here" aria-label="other" hidden>
+        <button class="ghost mini" id="p-check">Done</button>
+      </div>
+      <div class="feedback" id="p-fb"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-was" hidden>
+    <header>
+      <div>
+        <h1>Was or were?</h1>
+        <p class="sub">Choose the right form of the verb <b>to be</b> in the past.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="wprog">✔ 0 / 12</span></div>
+    </header>
+
+    <div class="helper ww-rule">
+      <div><b>I · he · she · it</b> → <b>was</b> / <b>wasn't</b></div>
+      <div><b>you · we · they</b> → <b>were</b> / <b>weren't</b></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">1</span>Where were they yesterday?</h2>
+      <p class="inst">Tap <b>was</b> or <b>were</b>.</p>
+      <div class="ww-list" id="ww1"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title"><span class="num">2</span>Not true!</h2>
+      <p class="inst">Read the first sentence. Then tap <b>wasn't</b> or <b>weren't</b>.</p>
+      <div class="ww-list" id="ww2"></div>
+    </div>
+
+    <div class="row">
+      <div class="teacher"><button class="ghost" id="ww-show">👀 Show answers</button></div>
+      <button class="ghost" id="ww-reset">↺ Start again</button>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-peru" hidden>
+    <header>
+      <div>
+        <h1>Cousins in Peru</h1>
+        <p class="sub">Vale lives in Argentina. In the summer holidays she visits her cousin Cami in Cusco. Choose the right words.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="cprog">✔ 0 / 18</span></div>
+    </header>
+    <div class="helper">🎭 <b>Role play:</b> complete the dialogue, then read it aloud. The teacher is Cami 🇵🇪 and the student is Vale 🇦🇷. Then swap!</div>
+    <div class="card chat" id="chat"></div>
+    <div class="row">
+      <div class="teacher"><button class="ghost" id="c-show">👀 Show answers</button></div>
+      <button class="ghost" id="c-reset">↺ Start again</button>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-olivia" hidden>
+    <header>
+      <div>
+        <h1>Olivia's actions</h1>
+        <p class="sub">15 action verbs: learn them, use them now, use them in the past, then mix them.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="oprog">✔ 0 / 58</span></div>
+    </header>
+
+    <nav class="o-steps" aria-label="stages" data-pre="ost-">
+      <button class="o-step" data-st="1" aria-pressed="true"><span>1</span>Learn the actions</button>
+      <button class="o-step" data-st="2" aria-pressed="false"><span>2</span>Present</button>
+      <button class="o-step" data-st="3" aria-pressed="false"><span>3</span>Past</button>
+      <button class="o-step" data-st="4" aria-pressed="false"><span>4</span>Mix it up</button>
+    </nav>
+
+    <div class="o-stage" id="ost-1">
+      <div class="card">
+        <h2 class="sec-title"><span class="num">A</span>Picture dictionary</h2>
+        <p class="inst">Tap a card to hear the verb. <b>🗣️</b> shows how to say it.</p>
+        <div class="dict" id="dict"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">B</span>What does it mean?</h2>
+        <p class="inst">Read and listen. Tap the right picture.</p>
+        <div id="oq-learn"></div>
+      </div>
+    </div>
+
+    <div class="o-stage" id="ost-2" hidden>
+      <div class="helper">
+        <div><b>✔</b> I / you / we / they <b>sing</b> · Olivia / he / she <b>sings</b> · ⚠️ go → <b>goes</b> · do → <b>does</b> · have → <b>has</b></div>
+        <div><b>✖</b> I <b>don't</b> sing · Olivia <b>doesn't</b> sing (no -s!)</div>
+        <div><b>?</b> <b>Do</b> you sing? · <b>Does</b> Olivia sing?</div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">2</span>Olivia every day</h2>
+        <p class="inst">Choose the right form. Then listen and say the sentence.</p>
+        <div id="oq-present"></div>
+      </div>
+    </div>
+
+    <div class="o-stage" id="ost-3" hidden>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">A</span>Find the past</h2>
+        <p class="inst">These verbs are <b>irregular</b>: no -ed! Choose the past form.</p>
+        <div id="oq-forms"></div>
+      </div>
+      <div class="helper">
+        <div><b>✔</b> Olivia <b>sang</b> yesterday.</div>
+        <div><b>✖</b> She <b>didn't sing</b> yesterday. (didn't + verb)</div>
+        <div><b>?</b> <b>Did</b> she <b>sing</b> yesterday?</div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">B</span>Olivia's weekend</h2>
+        <p class="inst">Choose the right form.</p>
+        <div id="oq-past"></div>
+      </div>
+    </div>
+
+    <div class="o-stage" id="ost-4" hidden>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">A</span>Every day or yesterday?</h2>
+        <p class="inst">Look at the time words. Choose the right form.</p>
+        <div id="oq-mix"></div>
+      </div>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">B</span>Ask Olivia!</h2>
+        <p class="inst">Build a sentence or a question. Read it, listen, and Olivia answers about her life.</p>
+        <div class="builder">
+          <select class="line-in" id="bd-type" aria-label="type"><option value="q">? Question</option><option value="a">✔ Affirmative</option><option value="n">✖ Negative</option></select>
+          <select class="line-in" id="bd-subj" aria-label="who"><option>you</option><option>Olivia</option><option>I</option><option>we</option><option>my friends</option></select>
+          <select class="line-in" id="bd-verb" aria-label="action"></select>
+          <select class="line-in" id="bd-time" aria-label="when"><option value="p|every day">every day</option><option value="p|on Saturdays">on Saturdays</option><option value="s|yesterday">yesterday</option><option value="s|last weekend">last weekend</option></select>
+        </div>
+        <div class="bd-out" id="bd-out"></div>
+        <div class="row" style="justify-content:flex-start"><button class="ghost mini" id="bd-say">🔊 Listen</button><span class="bd-ans" id="bd-ans"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRETA: first person -->
+  <section class="tab" id="tab-greta" hidden>
+    <header>
+      <div>
+        <h1>Greta's actions</h1>
+        <p class="sub">Greta talks about herself with <b>I</b>.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="gprog">✔ 0 / 30</span></div>
+    </header>
+    <div class="intro"><span class="av big-av">👧🏼</span><div><b>Hi! I'm Greta. I'm Olivia's cousin.</b><br>I ride my bike, I eat pizza on Fridays and yesterday I made a cake!</div></div>
+    <nav class="o-steps" aria-label="stages" data-pre="gst-">
+      <button class="o-step" data-st="1" aria-pressed="true"><span>1</span>My day</button>
+      <button class="o-step" data-st="2" aria-pressed="false"><span>2</span>My weekend</button>
+      <button class="o-step" data-st="3" aria-pressed="false"><span>3</span>Interview Greta</button>
+    </nav>
+    <div class="o-stage" id="gst-1">
+      <div class="helper">
+        <div><b>✔</b> I <b>ride</b> my bike. (I → no -s)</div>
+        <div><b>✖</b> I <b>don't ride</b> my bike.</div>
+        <div><b>?</b> <b>Do</b> you ride your bike? → Yes, I <b>do</b>. / No, I <b>don't</b>.</div>
+      </div>
+      <div class="card"><h2 class="sec-title"><span class="num">1</span>Greta's day (present)</h2><div id="gq-present"></div></div>
+    </div>
+    <div class="o-stage" id="gst-2" hidden>
+      <div class="helper">
+        <div><b>✔</b> I <b>rode</b> my bike yesterday.</div>
+        <div><b>✖</b> I <b>didn't ride</b> my bike. (didn't + verb)</div>
+        <div><b>?</b> <b>Did</b> you ride your bike? → Yes, I <b>did</b>. / No, I <b>didn't</b>.</div>
+      </div>
+      <div class="card"><h2 class="sec-title"><span class="num">2</span>Greta's weekend (past)</h2><div id="gq-past"></div></div>
+    </div>
+    <div class="o-stage" id="gst-3" hidden>
+      <div class="card">
+        <h2 class="sec-title"><span class="num">3</span>Interview Greta</h2>
+        <p class="inst">The teacher asks with <b>you</b>. Greta answers with <b>I</b>. 👍 = yes · 👎 = no</p>
+        <div id="gq-int"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTH: she vs we -->
+  <section class="tab" id="tab-both" hidden>
+    <header>
+      <div>
+        <h1>Olivia and Greta's actions</h1>
+        <p class="sub"><b>She</b> = Olivia. <b>We</b> = Olivia and Greta together.</p>
+      </div>
+      <div class="score"><span class="pill prog" id="bprog">✔ 0 / 20</span></div>
+    </header>
+    <nav class="o-steps" aria-label="stages" data-pre="bst-">
+      <button class="o-step" data-st="1" aria-pressed="true"><span>1</span>She or we?</button>
+      <button class="o-step" data-st="2" aria-pressed="false"><span>2</span>Present</button>
+      <button class="o-step" data-st="3" aria-pressed="false"><span>3</span>Past</button>
+    </nav>
+    <div class="o-stage" id="bst-1">
+      <div class="card">
+        <h2 class="sec-title"><span class="num">1</span>Compare she and we</h2>
+        <p class="inst">Choose an action. Tap a sentence to hear it.</p>
+        <select class="line-in" id="bt-verb" aria-label="action" style="width:auto;align-self:flex-start;font-size:18px"></select>
+        <div class="tbl-wrap"><table class="cmp">
+          <thead><tr><th></th><th></th><th>👧🏽 <b>She</b> (Olivia)</th><th>👧🏽👧🏼 <b>We</b> (Olivia and Greta)</th></tr></thead>
+          <tbody id="bt-body"></tbody>
+        </table></div>
+        <div class="helper">In the <b>present</b>, she and we are different (<b>-s</b>, <b>does</b>). In the <b>past</b>, they are the same!</div>
+      </div>
+    </div>
+    <div class="o-stage" id="bst-2" hidden>
+      <div class="card"><h2 class="sec-title"><span class="num">2</span>Every day (present)</h2><div id="bq-present"></div></div>
+    </div>
+    <div class="o-stage" id="bst-3" hidden>
+      <div class="card"><h2 class="sec-title"><span class="num">3</span>Last weekend (past)</h2><div id="bq-past"></div></div>
+    </div>
+  </section>
+
+  <!-- PRESENT CONTINUOUS -->
+  <section class="tab" id="tab-cont" hidden>
+    <header>
+      <div>
+        <h1>Right now!</h1>
+        <p class="sub">It's Greta's birthday party. What are they doing now? <b>be + -ing</b></p>
+      </div>
+      <div class="score"><span class="pill prog" id="nprog">✔ 0 / 41</span></div>
+    </header>
+    <div class="helper be-tbl">
+      <div><b>I am</b> (I'm) singing</div>
+      <div><b>She / he is</b> (she's) singing</div>
+      <div><b>We / they / you are</b> (we're) singing</div>
+      <div><b>✖</b> I'm <b>not</b> · she <b>isn't</b> · we <b>aren't</b> singing</div>
+      <div><b>?</b> <b>Is</b> she singing? · <b>Are</b> you singing?</div>
+    </div>
+    <nav class="o-steps" aria-label="stages" data-pre="nst-">
+      <button class="o-step" data-st="1" aria-pressed="true"><span>1</span>Spell -ing</button>
+      <button class="o-step" data-st="2" aria-pressed="false"><span>2</span>Look and say</button>
+      <button class="o-step" data-st="3" aria-pressed="false"><span>3</span>At the party</button>
+      <button class="o-step" data-st="4" aria-pressed="false"><span>4</span>Every day, yesterday or now?</button>
+    </nav>
+    <div class="o-stage" id="nst-1">
+      <div class="helper">
+        <div><b>Most verbs:</b> + ing → sing<b>ing</b>, eat<b>ing</b></div>
+        <div><b>Ends in e:</b> no e + ing → mak<b>ing</b>, writ<b>ing</b></div>
+        <div><b>run:</b> double n → ru<b>nn</b>ing</div>
+      </div>
+      <div class="card"><h2 class="sec-title"><span class="num">1</span>Spell the -ing</h2><div id="nq-ing"></div></div>
+    </div>
+    <div class="o-stage" id="nst-2" hidden>
+      <div class="card"><h2 class="sec-title"><span class="num">2</span>Look! What are they doing?</h2><p class="inst">Look at the picture and choose the sentence.</p><div id="nq-look"></div></div>
+    </div>
+    <div class="o-stage" id="nst-3" hidden>
+      <div class="card"><h2 class="sec-title"><span class="num">3</span>At the party</h2><div id="nq-party"></div></div>
+    </div>
+    <div class="o-stage" id="nst-4" hidden>
+      <div class="helper">
+        <div>🔁 <b>every day, usually, always</b> → she sing<b>s</b></div>
+        <div>⏪ <b>yesterday, last night</b> → she <b>sang</b></div>
+        <div>👀 <b>now, look!, today, shh!</b> → she <b>is singing</b></div>
+      </div>
+      <div class="card"><h2 class="sec-title"><span class="num">4</span>Every day, yesterday or now?</h2><div id="nq-mix"></div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// type: "d" = every day (present simple), "n" = now (present continuous)
+const ITEMS = [
+  {s:["Look!","It","_"], verb:"snow", clue:"Look!", type:"n", ans:["is snowing","'s snowing"]},
+  {s:["It","_","in","Bariloche","every","winter."], verb:"snow", clue:"every", type:"d", ans:["snows"]},
+  {s:["I","_","a","jacket","now."], verb:"wear", clue:"now.", type:"n", ans:["am wearing","'m wearing"]},
+  {s:["My","mum","always","_","boots","when","it","rains."], verb:"wear", clue:"always", type:"d", ans:["wears"]},
+  {s:["We","usually","_","hot","chocolate","in","winter."], verb:"drink", clue:"usually", type:"d", ans:["drink"]},
+  {s:["Today","my","brother","_","a","snowman."], verb:"make", clue:"Today", type:"n", ans:["is making","'s making"]},
+  {s:["Look!","The","children","_","in","the","snow."], verb:"play", clue:"Look!", type:"n", ans:["are playing","'re playing"]},
+  {s:["My","dad","_","to","work","every","day."], verb:"go", clue:"every", type:"d", ans:["goes"]},
+  {s:["She","_","a","scarf","now."], verb:"wear", clue:"now.", type:"n", ans:["is wearing","'s wearing"]},
+  {s:["I","always","_","gloves","in","July."], verb:"wear", clue:"always", type:"d", ans:["wear"]},
+  {s:["It","_","today.","Take","an","umbrella!"], verb:"rain", clue:"today.", type:"n", ans:["is raining","'s raining"]},
+  {s:["Penguins","usually","_","fish."], verb:"eat", clue:"usually", type:"d", ans:["eat"]},
+];
+
+// options for step 3 (first one is the correct answer)
+const OPTS=[
+  ["is snowing","snows","snowing","are snowing"],
+  ["snows","is snowing","snow","snowing"],
+  ["am wearing","wear","is wearing","wearing"],
+  ["wears","wear","is wearing","wearing"],
+  ["drink","drinks","are drinking","drinking"],
+  ["is making","makes","are making","making"],
+  ["are playing","play","is playing","plays"],
+  ["goes","go","gos","is going"],
+  ["is wearing","wears","are wearing","wearing"],
+  ["wear","wears","am wearing","wearing"],
+  ["is raining","rains","raining","are raining"],
+  ["eat","eats","are eating","eating"],
+];
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+let i=0, stars=0, results=[], stage=1, tries=0, hintUsed=false;
+const $=id=>document.getElementById(id);
+const norm=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").trim();
+
+function dots(){
+  $("dots").innerHTML=ITEMS.map((_,k)=>`<span class="dot ${results[k]||""} ${k===i?"cur":""}"></span>`).join("");
+  $("stars").textContent="⭐ "+stars;
+  $("count").textContent=Math.min(i+1,ITEMS.length)+" / "+ITEMS.length;
+}
+
+function sentenceHTML(it, filled){
+  return it.s.map((w,k)=> w==="_"
+    ? `<span class="blank ${filled?"filled":""}">${filled||"______"}</span> <span class="verb">(${it.verb})</span>`
+    : `<button class="w" data-k="${k}">${w}</button>`).join(" ");
+}
+
+function render(){
+  const it=ITEMS[i]; stage=1; tries=0; hintUsed=false; dots();
+  $("card").innerHTML=`
+    <div class="step">Step 1 · Tap the time word</div>
+    <div class="sentence" id="sent">${sentenceHTML(it)}</div>
+    <div id="stage2" hidden>
+      <div class="step" style="margin-bottom:12px">Step 2 · Every day or now?</div>
+      <div class="choices">
+        <button class="choice daily" data-t="d">🔁 Every day<small>She plays</small></button>
+        <button class="choice now" data-t="n">👀 Now<small>She is playing</small></button>
+      </div>
+    </div>
+    <div id="stage3" hidden>
+      <div class="step" style="margin-bottom:12px">Step 3 · Choose the verb</div>
+      <div class="opts" id="opts">${shuffle(OPTS[i]).map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join("")}</div>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div id="rule"></div>`;
+  document.querySelectorAll(".w").forEach(b=>b.onclick=()=>pickWord(b,it));
+  document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>pickType(b,it));
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>check(it,b));
+}
+
+function fb(msg,cls){const f=$("fb");f.textContent=msg;f.className="feedback "+(cls||"")}
+
+function pickWord(b,it){
+  if(stage!==1) return;
+  const clueIdx=it.s.findIndex(w=>w===it.clue);
+  const clueWords=it.clue==="every"?[clueIdx,clueIdx+1]:[clueIdx];
+  if(clueWords.includes(+b.dataset.k)){
+    clueWords.forEach(k=>{const el=document.querySelector(`.w[data-k="${k}"]`);el.classList.add("hit");if(it.type==="n")el.classList.add("now")});
+    fb("Great! That's the time word.","ok"); stage=2; $("stage2").hidden=false;
+  } else { b.classList.remove("miss"); void b.offsetWidth; b.classList.add("miss"); fb("Not that one. Look for a time word!","bad"); tries++; }
+}
+
+function pickType(b,it){
+  if(stage!==2) return;
+  if(b.dataset.t===it.type){
+    document.querySelectorAll(".choice").forEach(c=>{c.disabled=true});
+    b.classList.add("picked"); b.disabled=false;
+    fb(it.type==="d"?"Yes! It happens every day / usually.":"Yes! It's happening right now.","ok");
+    stage=3; $("stage3").hidden=false;
+  } else { fb("Hmm, think about the time word again.","bad"); tries++; }
+}
+
+function check(it,btn){
+  if(stage!==3||btn.disabled) return;
+  const v=norm(btn.dataset.v);
+  if(it.ans.map(norm).includes(v)){
+    btn.classList.add("right");
+    const earned=(tries===0&&!hintUsed)?3:tries<=2?2:1;
+    stars+=earned; results[i]="ok"; done(it,`Correct! +${"⭐".repeat(earned)}`,"ok");
+  } else {
+    tries++; btn.classList.add("wrong"); btn.disabled=true;
+    const t=it.type==="d"
+      ? (/ing$/.test(v)?"Every day → no -ing! Try again.":"Check the ending: he / she / it → add -s.")
+      : (!/ing$/.test(v)?"Now → am / is / are + -ing. Try again.":"Check am / is / are.");
+    fb(t,"bad");
+  }
+}
+
+function done(it,msg,cls){
+  stage=4; dots();
+  $("sent").innerHTML=sentenceHTML(it,it.ans[0]);
+  fb(msg,cls);
+  $("stage3").innerHTML=`<button class="main" id="next">${i<ITEMS.length-1?"Next ➜":"See my stars ⭐"}</button>`;
+  $("next").onclick=next; $("next").focus();
+  $("rule").innerHTML=it.type==="d"
+    ? `<div class="rule"><b class="d">Every day</b> (every, usually, always) → present simple: <i>I wear · she wears</i></div>`
+    : `<div class="rule"><b class="n">Now</b> (look!, now, today) → am / is / are + <b>-ing</b>: <i>I am wearing · it is snowing</i></div>`;
+}
+
+function next(){ i++; if(i>=ITEMS.length) return finish(); render(); }
+
+function finish(){
+  dots(); $("count").textContent=ITEMS.length+" / "+ITEMS.length;
+  const ok=results.filter(r=>r==="ok").length;
+  $("card").innerHTML=`<div class="end">
+    <div class="step">Finished!</div>
+    <div class="big">⭐ ${stars}</div>
+    <p style="margin:0">${ok} of ${ITEMS.length} correct. ${stars>=30?"Amazing work! ❄️":stars>=20?"Very good! Keep practising.":"Good try! Let's play again."}</p>
+    <button class="main" id="again">Play again</button></div>`;
+  $("again").onclick=restart;
+}
+
+function restart(){i=0;stars=0;results=[];render()}
+
+$("hint").onclick=()=>{
+  if(i>=ITEMS.length) return; const it=ITEMS[i]; hintUsed=true;
+  const h=stage===1?`The time word is near the ${it.s.indexOf(it.clue)===0?"start":"end"} of the sentence.`
+    :stage===2?`The time word is "${it.clue.replace(/[.!]$/,"")}".`
+    :`It starts with "${it.ans[0].split(" ")[0]}…"`;
+  fb("💡 "+h,"");
+};
+$("reveal").onclick=()=>{ if(i>=ITEMS.length||stage===4) return; results[i]="bad"; done(ITEMS[i],"Here's the answer.","bad") };
+$("skip").onclick=()=>{ if(i>=ITEMS.length) return; if(stage!==4) results[i]=results[i]||""; next() };
+$("restart").onclick=restart;
+render();
+
+/* ---------- Tabs ---------- */
+const TABS=["now","past","was","peru","olivia","greta","both","cont"];
+function showTab(name){
+  if(!TABS.includes(name)) name="now";
+  TABS.forEach(t=>{$("tab-"+t).hidden=t!==name; $("tb-"+t).setAttribute("aria-selected",t===name)});
+}
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab; showTab(b.dataset.tab)});
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1));
+
+/* ---------- Cousins in Peru ---------- */
+// [[correct|wrong|wrong::hint]]
+const CHAT=[
+  ["scene","Saturday, the 10th of January. Cusco airport. ✈️"],
+  ["c","Vale! Welcome to Peru! How [[was|were|is::Your trip = it → yesterday → was]] your trip?"],
+  ["v","It [[was|were|wasn't::It → was. And it was great, so not negative!]] great! Look! I [[am wearing|wear|wearing::Look! → now → am + -ing]] the bracelet you sent me."],
+  ["c","I love it! Oh no, look! It [[is raining|rains|rained::Look! → happening now → is + -ing]] again."],
+  ["v","Rain? In Argentina it [[is|was|are::now → present → it is]] very hot now!"],
+  ["c","Here it usually [[rains|is raining|rained::usually → every day → rains]] in January. It's the rainy season."],
+  ["v","And it [[snows|is snowing|snowed::every winter → routine → snows]] in Bariloche every winter!"],
+  ["scene","At Cami's house. 🏠"],
+  ["c","Yesterday my brothers [[cleaned|clean|cleans::Yesterday → past → -ed]] your room, and Mum [[cooked|cooks|cooking::Yesterday → past → -ed]] lomo saltado for you!"],
+  ["v","Yum! Where [[are|were|is::now → present → they are]] your brothers now?"],
+  ["c","They [[are playing|play|played::now → are + -ing]] football in the park."],
+  ["v","Do you remember last summer? We [[were|was|are::last summer → past · we → were]] at the beach in Mar del Plata."],
+  ["c","Yes! It [[wasn't|weren't|isn't::past · it → wasn't]] cold. It was sunny every day."],
+  ["v","We [[watched|watch|watching::last summer → past → -ed]] cartoons every night and [[played|plays|playing::last summer → past → -ed]] cards with Grandpa."],
+  ["c","Grandpa always [[paints|is painting|painted::always → routine → he paints]] on Sundays. Look! Now he [[is painting|paints|painted::Look! now → is + -ing]] a llama! 🦙"],
+  ["v","Ha ha! When is Grandpa's birthday?"],
+  ["c","It's on the [[13th|13rd|13st::13 → th (11th, 12th, 13th)]] of January."],
+  ["v","I [[want|wants|wanted::I → want (no -s)]] to visit Machu Picchu with him!"],
+  ["c","Great idea! Let's go on his birthday! 🎉"],
+];
+const cDone=new Set(); let cTotal=0;
+const cProg=()=>{$("cprog").textContent=cDone.size===cTotal?`🏆 ${cTotal} / ${cTotal}`:`✔ ${cDone.size} / ${cTotal}`};
+function chatInit(){
+  let g=0; cDone.clear();
+  $("chat").innerHTML=CHAT.map(([who,txt])=>{
+    if(who==="scene") return `<div class="scene">${txt}</div>`;
+    const body=txt.replace(/\[\[(.+?)::(.+?)\]\]/g,(_,opts,hint)=>{
+      const list=opts.split("|");
+      return `<select class="line-in c-gap" id="cg${g++}" data-ans="${list[0]}" data-hint="${hint}" aria-label="gap ${g}"><option value="">choose</option>${shuffle(list).map(o=>`<option>${o}</option>`).join("")}</select>`;
+    });
+    const name=who==="c"?"Cami 🇵🇪":"Vale 🇦🇷";
+    return `<div class="bub ${who}"><div class="av">${who==="c"?"👧🏽":"👧🏼"}</div><div class="say"><span class="who">${name}</span>${body}<span class="c-hint"></span></div></div>`;
+  }).join("");
+  cTotal=g; cProg();
+  $("chat").querySelectorAll(".c-gap").forEach(sel=>sel.onchange=()=>{
+    const h=sel.closest(".say").querySelector(".c-hint"), ok=sel.value===sel.dataset.ans;
+    if(!sel.value) return;
+    flag(sel,ok);
+    if(ok){cDone.add(sel.id);cProg();h.textContent="Correct! ⭐";h.className="c-hint ok"}
+    else{h.textContent="💡 "+sel.dataset.hint;h.className="c-hint"}
+  });
+}
+$("c-reset").onclick=chatInit;
+$("c-show").onclick=()=>$("chat").querySelectorAll(".c-gap").forEach(sel=>{sel.value=sel.dataset.ans;sel.onchange()});
+
+/* ---------- Was or were ---------- */
+const WW1=[
+  ["Yesterday I","at the park.","was"],
+  ["My friends","at the beach.","were"],
+  ["It","sunny and hot.","was"],
+  ["We","very happy.","were"],
+  ["Mia","in Bariloche last winter.","was"],
+  ["The cartoons","really funny.","were"],
+];
+const WW2=[
+  ["It was cold.","It","hot.","wasn't"],
+  ["They were at school.","They","at home.","weren't"],
+  ["I was sad.","I","happy.","wasn't"],
+  ["The shops were closed.","They","open.","weren't"],
+  ["Tom was in the kitchen.","He","in the garden.","wasn't"],
+  ["You were late.","You","on time.","weren't"],
+];
+const WW_OPTS=["was","were","wasn't","weren't"];
+const wwDone=new Set();
+const wwProg=()=>{$("wprog").textContent=wwDone.size===12?"🏆 12 / 12":`✔ ${wwDone.size} / 12`};
+function wwHint(ans,pick){
+  const neg=ans.includes("n't"), pNeg=pick.includes("n't");
+  if(neg&&!pNeg) return "It's a NOT sentence → wasn't / weren't";
+  if(!neg&&pNeg) return "This sentence is true → was / were";
+  return /^were/.test(ans)?"you · we · they → were":"I · he · she · it → was";
+}
+function wwBuild(listId,items,neg){
+  $(listId).innerHTML=items.map((it,k)=>{
+    const [clue,subj,rest,ans]=neg?it:[null,...it];
+    return `<div class="ww-item" data-ans="${ans}" data-key="${listId}-${k}">
+      <div class="ww-s">${clue?`<span class="clue">✔ ${clue}</span>`:""}${subj} <span class="gap">_____</span> ${rest}</div>
+      <div class="ww-opts">${WW_OPTS.map(o=>`<button class="opt" data-v="${o}">${o}</button>`).join("")}</div>
+      <div class="feedback"></div></div>`;
+  }).join("");
+  $(listId).querySelectorAll(".ww-item").forEach(item=>{
+    const ans=item.dataset.ans, gap=item.querySelector(".gap"), f=item.querySelector(".feedback");
+    item.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(b.disabled) return;
+      if(b.dataset.v===ans){
+        b.classList.add("right"); item.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+        gap.textContent=ans; gap.classList.add("done");
+        f.textContent="Correct! ⭐"; f.className="feedback ok";
+        wwDone.add(item.dataset.key); wwProg();
+      } else {
+        b.classList.add("wrong"); b.disabled=true;
+        f.textContent=wwHint(ans,b.dataset.v); f.className="feedback bad";
+      }
+    });
+  });
+}
+function wwInit(){wwDone.clear();wwProg();wwBuild("ww1",WW1,false);wwBuild("ww2",WW2,true)}
+$("ww-reset").onclick=wwInit;
+$("ww-show").onclick=()=>document.querySelectorAll("#tab-was .ww-item").forEach(item=>{
+  const b=[...item.querySelectorAll(".opt")].find(x=>x.dataset.v===item.dataset.ans);
+  if(!b.disabled) b.click();
+});
+wwInit();
+
+/* ---------- Today and yesterday ---------- */
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const done2=new Set(); const TOTAL2=31;
+function mark(key){done2.add(key);$("pprog").textContent=`✔ ${done2.size} / ${TOTAL2}`;if(done2.size===TOTAL2)$("pprog").textContent=`🏆 ${TOTAL2} / ${TOTAL2}`;}
+$("pprog").textContent=`✔ 0 / ${TOTAL2}`;
+const fill=(id,arr)=>{$(id).insertAdjacentHTML("beforeend",arr.map(x=>`<option>${x}</option>`).join(""))};
+["d-wd","y-wd"].forEach(id=>fill(id,DAYS)); ["d-mo","y-mo","b-mo"].forEach(id=>fill(id,MONTHS));
+const NUMS=Array.from({length:31},(_,k)=>String(k+1));
+["d-num","y-num","b-num"].forEach(id=>fill(id,NUMS)); ["y-suf","b-suf"].forEach(id=>fill(id,["st","nd","rd","th"]));
+const suf=n=>{const m=n%100;if(m>=11&&m<=13)return"th";return{1:"st",2:"nd",3:"rd"}[n%10]||"th"};
+const setFb=(id,msg,cls)=>{const f=$(id);f.textContent=msg;f.className="feedback "+(cls||"")};
+const flag=(el,ok)=>{el.classList.toggle("ok",ok);el.classList.toggle("bad",!ok)};
+
+// checks a number field: needsSuffix = must be an ordinal like 16th
+function numOK(raw,n,needsSuffix){
+  const v=raw.toLowerCase().replace(/\s/g,"");
+  if(v===String(n)) return needsSuffix?"suffix":"ok";
+  if(v===n+suf(n)) return "ok";
+  const m=v.match(/^(\d+)(st|nd|rd|th)$/);
+  if(m&&+m[1]===n) return "suffix";
+  return "no";
+}
+function checkDate(prefix,date,needsSuffix,fbId,keyBase){
+  const wd=$(prefix+"-wd"),num=$(prefix+"-num"),mo=$(prefix+"-mo"),sf=$(prefix+"-suf");
+  const raw=num.value+(sf?sf.value:"");
+  const a=wd.value===DAYS[date.getDay()], r=numOK(raw,date.getDate(),needsSuffix), c=mo.value===MONTHS[date.getMonth()];
+  flag(wd,a);flag(mo,c);
+  if(sf){flag(num,+num.value===date.getDate());flag(sf,r==="ok")}else flag(num,r==="ok");
+  if(a)mark(keyBase+"wd"); if(r==="ok")mark(keyBase+"num"); if(c)mark(keyBase+"mo");
+  if(a&&r==="ok"&&c) setFb(fbId,"Perfect! ⭐","ok");
+  else if(r==="suffix") setFb(fbId,`Check the ending: ${date.getDate()}${suf(date.getDate())}`,"bad");
+  else setFb(fbId,"Almost! Look at the calendar again.","bad");
+}
+const today=new Date(); const yest=new Date(today); yest.setDate(today.getDate()-1);
+$("d-check").onclick=()=>checkDate("d",today,false,"d-fb","today-");
+$("y-check").onclick=()=>checkDate("y",yest,true,"y-fb","yest-");
+
+const WX=[["☀️","sunny"],["⛅","cloudy"],["🌧️","rainy"],["💨","windy"],["❄️","snowy"]];
+$("wx").innerHTML=WX.map(([e,w])=>`<button class="wx" aria-pressed="false" title="It's ${w}" aria-label="${w}">${e}</button>`).join("");
+$("wx").querySelectorAll(".wx").forEach(b=>b.onclick=()=>{
+  const on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed",on);
+  if(on) setFb("d-fb",`It's ${b.getAttribute("aria-label")} today!`,"ok");
+});
+
+// 1. Time machine
+const TM=[
+  ["Every day I play football.","Yesterday I","football.","played"],
+  ["Mia usually watches cartoons.","Yesterday she","cartoons.","watched"],
+  ["We always dance at school.","Yesterday we","at school.","danced"],
+  ["Tom studies English every day.","Yesterday he","English.","studied"],
+  ["They usually wash the car.","Yesterday they","the car.","washed"],
+];
+const TM_OPTS=[
+  ["played","plaied","plays","playd"],
+  ["watched","watches","watchd","watcht"],
+  ["danced","danceed","dances","dancd"],
+  ["studied","studyed","studies","studed"],
+  ["washed","washes","washd","washt"],
+];
+$("tm").innerHTML=TM.map((r,k)=>`<div class="today">${r[0]}</div><div class="yest">${r[1]} <select class="line-in" id="tm${k}" aria-label="past verb ${k+1}"><option value="">choose</option>${shuffle(TM_OPTS[k]).map(o=>`<option>${o}</option>`).join("")}</select> ${r[2]}</div>`).join("");
+TM.forEach((r,k)=>{
+  const el=$("tm"+k);
+  const go=()=>{const v=el.value.trim().toLowerCase(); if(!v) return;
+    const ok=v===r[3]; flag(el,ok);
+    if(ok){mark("tm"+k);setFb("tm-fb","Correct! ⏪","ok")}
+    else if(v==="studyed") setFb("tm-fb","Study → y changes to i → studied","bad");
+    else if(v==="danceed") setFb("tm-fb","Dance ends in e → just add d","bad");
+    else if(/(es|s)$/.test(v)&&!/ed$/.test(v)) setFb("tm-fb","That's every day! Yesterday needs -ed.","bad");
+    else setFb("tm-fb","Try again: add -ed.","bad");
+  };
+  el.addEventListener("keydown",e=>{if(e.key==="Enter")go()}); el.addEventListener("change",go);
+});
+$("tm-rule").onclick=()=>{$("tm-help").hidden=!$("tm-help").hidden};
+$("tm-show").onclick=()=>TM.forEach((r,k)=>{$("tm"+k).value=r[3];flag($("tm"+k),true)});
+
+// 2. Picture meaning
+const PICS=[
+  ["walk","🚶‍♀️🌳","🏊‍♂️🌊"],
+  ["play","🧒⚽","😴🛏️"],
+  ["visit","🧑‍🦱🚪👵","🛒🥫"],
+  ["watch","🛋️📺","✍️📒"],
+  ["clean","🧹🧽","🎂🍰"],
+  ["paint","🖌️🎨","🎸🎶"],
+  ["cook","👩‍🍳🍳","🚿🧴"],
+  ["listen","👂🎵","🚴‍♂️💨"],
+  ["want","🤩💭🍦","🤢🙅‍♂️🍦"],
+];
+let pi=0, pTries=0, pRes=[];
+function picDots(){$("pic-dots").innerHTML=PICS.map((_,k)=>`<span class="dot ${pRes[k]||""} ${k===pi?"cur":""}"></span>`).join("")}
+function picRender(){
+  picDots(); pTries=0;
+  if(pi>=PICS.length){$("pic-word").textContent="🎉";$("pics").innerHTML="";setFb("pic-fb","All done! Now let's hear the -ed sounds.","ok");return}
+  const [w,ok,no]=PICS[pi];
+  $("pic-word").textContent=w;
+  $("pics").innerHTML=shuffle([[ok,1],[no,0]]).map(([e,c])=>`<button class="pic" data-c="${c}" aria-label="picture option">${e}</button>`).join("");
+  setFb("pic-fb","","");
+  $("pics").querySelectorAll(".pic").forEach(b=>b.onclick=()=>{
+    if(b.disabled) return;
+    if(b.dataset.c==="1"){
+      b.classList.add("right"); $("pics").querySelectorAll(".pic").forEach(x=>x.disabled=true);
+      pRes[pi]=pTries?"bad":"ok"; mark("pic-"+w);
+      setFb("pic-fb",`Yes! ${w} → ${w}ed`,"ok"); pi++; setTimeout(picRender,1100);
+    } else { pTries++; b.classList.add("wrong"); b.disabled=true; setFb("pic-fb","Look again! 👀","bad") }
+  });
+}
+picRender();
+
+// 3. -ed sounds
+const SND={walk:"t",play:"d",visit:"id",watch:"t",clean:"d",paint:"id",cook:"t",listen:"d",want:"id"};
+const past=w=>w+"ed";
+let sel=null;
+$("chips").innerHTML=Object.keys(SND).map(w=>`<button class="chip" aria-pressed="false" data-w="${w}">${w}</button>`).join("");
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$("chips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  $("chips").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));
+  c.setAttribute("aria-pressed","true"); sel=c;
+  $("say").hidden=!canSpeak;
+  setFb("snd-fb",`Say it: ${past(c.dataset.w)}`,"");
+});
+$("say").onclick=()=>{if(sel) speak(past(sel.dataset.w))};
+document.querySelectorAll(".col").forEach(col=>col.onclick=()=>{
+  if(!sel){setFb("snd-fb","First tap a verb ☝️","bad");return}
+  const w=sel.dataset.w;
+  if(SND[w]===col.dataset.s){
+    col.querySelector(".placed-list").insertAdjacentHTML("beforeend",`<div class="placed">${past(w)}</div>`);
+    sel.remove(); sel=null; $("say").hidden=true; mark("snd-"+w);
+    setFb("snd-fb",$("chips").children.length?"Yes! 👏":"All done! 🎉","ok");
+  } else {
+    sel.classList.remove("miss"); void sel.offsetWidth; sel.classList.add("miss");
+    const last=w.slice(-1);
+    setFb("snd-fb",(last==="t"||last==="d")?`${w} ends in "${last}" → two claps /ɪd/`:`Listen again: ${past(w)}`,"bad");
+  }
+});
+
+// 3. Birthday + played
+$("b-check").onclick=()=>{
+  const num=$("b-num"),sf=$("b-suf"),mo=$("b-mo"),v=num.value+sf.value,m=v.match(/^(\d{1,2})(st|nd|rd|th)$/);
+  const okNum=!!m&&m[2]===suf(+m[1]), okMo=!!mo.value;
+  flag(num,!!num.value);flag(sf,okNum);flag(mo,okMo);
+  if(okNum&&okMo){mark("bday");setFb("b-fb",`🎂 The ${v} of ${mo.value}. Great!`,"ok")}
+  else if(/^\d+$/.test(v)) setFb("b-fb",`Add the ending: ${v}${suf(+v)}`,"bad");
+  else if(m) setFb("b-fb",`Check the ending: ${m[1]}${suf(+m[1])}`,"bad");
+  else setFb("b-fb","Choose the number, the ending and the month.","bad");
+};
+$("p-sel").onchange=()=>{$("p-txt").hidden=$("p-sel").value!=="other"; if(!$("p-txt").hidden)$("p-txt").focus()};
+$("p-check").onclick=()=>{
+  const s=$("p-sel").value, v=s==="other"?$("p-txt").value.trim():s;
+  if(v){mark("played");flag($("p-sel"),true);setFb("p-fb",`On my birthday I played ${v}. Now say it aloud 🗣️`,"ok")}
+  else setFb("p-fb","What did you play? 🎈","bad");
+};
+chatInit();
+
+/* ---------- Olivia's actions ---------- */
+// verb, emoji, collocation, IPA, sounds like, 3rd person, 3rd IPA, past, past IPA, past sounds like
+const V=[
+  ["sing","🎤","sing a song","/sɪŋ/","sing","sings","/sɪŋz/","sang","/sæŋ/","sæng"],
+  ["wear","🧥","wear a jacket","/weə/","uer","wears","/weəz/","wore","/wɔː/","uor"],
+  ["drink","🥤","drink juice","/drɪŋk/","drink","drinks","/drɪŋks/","drank","/dræŋk/","drænk"],
+  ["give","🎁","give a present","/ɡɪv/","guiv","gives","/ɡɪvz/","gave","/ɡeɪv/","gueiv"],
+  ["do","📚","do homework","/duː/","du","does","/dʌz/","did","/dɪd/","did"],
+  ["make","🎂","make a cake","/meɪk/","meik","makes","/meɪks/","made","/meɪd/","meid"],
+  ["run","🏃‍♀️","run in the park","/rʌn/","ran (a corta)","runs","/rʌnz/","ran","/ræn/","ræn (a abierta)"],
+  ["write","✍️","write a letter","/raɪt/","rait","writes","/raɪts/","wrote","/rəʊt/","rout"],
+  ["take","📸","take photos","/teɪk/","teik","takes","/teɪks/","took","/tʊk/","tuk"],
+  ["eat","🍕","eat pizza","/iːt/","iit","eats","/iːts/","ate","/eɪt/","eit"],
+  ["see","👀","see a film","/siː/","sii","sees","/siːz/","saw","/sɔː/","soo"],
+  ["buy","🛍️","buy clothes","/baɪ/","bai","buys","/baɪz/","bought","/bɔːt/","boot"],
+  ["go","🚌","go to school","/ɡəʊ/","gou","goes","/ɡəʊz/","went","/went/","uent"],
+  ["ride","🚲","ride a bike","/raɪd/","raid","rides","/raɪdz/","rode","/rəʊd/","roud"],
+  ["have","🥞","have breakfast","/hæv/","jav","has","/hæz/","had","/hæd/","jad"],
+].map(a=>({v:a[0],e:a[1],c:a[2],ipa:a[3],sd:a[4],s3:a[5],ipa3:a[6],p:a[7],pipa:a[8],psd:a[9]}));
+const VB=Object.fromEntries(V.map(x=>[x.v,x]));
+const sbtn=t=>canSpeak?`<button class="sbtn" data-say="${t.replace(/"/g,"&quot;")}">🔊</button>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say)}});
+
+const oDone=new Set(); const OTOTAL=58;
+const oProg=()=>{$("oprog").textContent=oDone.size===OTOTAL?`🏆 ${OTOTAL} / ${OTOTAL}`:`✔ ${oDone.size} / ${OTOTAL}`};
+
+// stages
+document.querySelectorAll(".o-steps").forEach(nav=>{
+  const bs=[...nav.querySelectorAll(".o-step")], pre=nav.dataset.pre;
+  bs.forEach(b=>b.onclick=()=>{
+    bs.forEach(x=>{x.setAttribute("aria-pressed",x===b); $(pre+x.dataset.st).hidden=x!==b});
+  });
+});
+const counter=pill=>{const s=new Set();let t=0;const up=()=>{$(pill).textContent=(t&&s.size===t)?`🏆 ${t} / ${t}`:`✔ ${s.size} / ${t}`};return{add:n=>{t+=n;up()},mark:k=>{s.add(k);up()}}};
+
+// picture dictionary
+$("dict").innerHTML=V.map(x=>`<button class="dcard" data-say="${x.v}"><span class="e">${x.e}</span><span class="vb">${x.v}</span><span class="ph">${x.ipa}</span><span class="sd">🗣️ ${x.sd}</span><span class="col2">${x.c}</span></button>`).join("");
+
+// generic one-at-a-time quiz
+function oquiz(rootId,items,pics,onOk){
+  onOk=onOk||(key=>{oDone.add(key);oProg()});
+  const root=$(rootId); let k=0,tries=0,res=[];
+  const order=shuffle(items.map((_,n)=>n));
+  function draw(){
+    const dots=`<div class="dots">${items.map((_,n)=>`<span class="dot ${res[n]||""} ${n===k?"cur":""}"></span>`).join("")}</div>`;
+    if(k>=items.length){
+      const ok=res.filter(r=>r==="ok").length;
+      root.innerHTML=`<div class="oq">${dots}<div class="oq-prompt">🎉 ${ok} / ${items.length} first time!</div><div class="oq-foot"><button class="ghost" data-again>↺ Play again</button></div></div>`;
+      root.querySelector("[data-again]").onclick=()=>oquiz(rootId,items,pics,onOk); return;
+    }
+    const it=items[order[k]]; tries=0;
+    root.innerHTML=`<div class="oq">${dots}
+      <div class="oq-prompt">${it.prompt}</div>
+      <div class="${pics?"pics pics3":"opts"}">${shuffle(it.choices.map((c,n)=>[c,n])).map(([c,n])=>`<button class="${pics?"pic":"opt"}" data-ok="${n===0?1:0}">${c}</button>`).join("")}</div>
+      <div class="feedback"></div>
+      <div class="oq-after" hidden></div>
+      <div class="oq-foot" hidden><button class="main" data-next>${k<items.length-1?"Next ➜":"Finish ⭐"}</button></div></div>`;
+    const f=root.querySelector(".feedback");
+    root.querySelectorAll(pics?".pic":".opt").forEach(b=>b.onclick=()=>{
+      if(b.disabled) return;
+      if(b.dataset.ok==="1"){
+        b.classList.add("right"); root.querySelectorAll(pics?".pic":".opt").forEach(x=>x.disabled=true);
+        res[k]=tries?"bad":"ok"; onOk(rootId+"-"+order[k]);
+        f.textContent=tries?"Correct! ⭐":"Correct first time! ⭐⭐⭐"; f.className="feedback ok";
+        const a=root.querySelector(".oq-after"); a.innerHTML=it.after; a.hidden=false;
+        const g=root.querySelector(".oq-prompt .gap"); if(g){g.textContent=it.choices[0];g.style.color="var(--ok)";g.style.borderColor="var(--ok)"}
+        root.querySelector(".oq-foot").hidden=false;
+        if(it.speak) speak(it.speak);
+      } else {
+        tries++; b.classList.add("wrong"); b.disabled=true;
+        f.textContent="💡 "+(it.hint||"Try again!"); f.className="feedback bad";
+      }
+    });
+    root.querySelector("[data-next]").onclick=()=>{k++;draw()};
+  }
+  draw();
+}
+const pronLine=x=>`<span class="pron"><span>${x.ipa}</span><span>🗣️ <b>${x.sd}</b></span>${sbtn(x.v)}</span>`;
+const gapS=s=>s.replace("___",`<span class="gap">___</span>`);
+
+// 1 learn: word → 3 pictures
+oquiz("oq-learn",V.map(x=>{
+  const others=shuffle(V.filter(y=>y!==x)).slice(0,2);
+  return {prompt:`<span class="big">${x.v}</span>${pronLine(x)}`,choices:[x.e,...others.map(y=>y.e)],
+    hint:"Look again! 👀",after:`${x.e} <b>${x.c}</b> ${sbtn(x.c)}`,speak:x.v};
+}),true);
+
+// sentence item helper: s = sentence with ___, choices (first correct)
+const S=(s,choices,hint)=>{const full=s.replace("___",choices[0]);
+  return {prompt:gapS(s),choices,hint,after:`<span>${full.replace(choices[0],`<b>${choices[0]}</b>`)}</span>${sbtn(full.replace(/👍|👎/g,""))}`,speak:full.replace(/👍|👎/g,"")}};
+
+// 2 present
+oquiz("oq-present",[
+  S("Olivia ___ songs in the shower every day.",["sings","sing","sang"],"Olivia = she → add -s"),
+  S("I ___ a jacket in winter.",["wear","wears","wore"],"I → no -s"),
+  S("Olivia ___ coffee. She drinks juice.",["doesn't drink","don't drink","doesn't drinks"],"Olivia → doesn't + verb (no -s)"),
+  S("___ Olivia ride a bike to school?",["Does","Do","Is"],"Question with Olivia → Does"),
+  S("I ___ my homework after school.",["do","does","did"],"I → do"),
+  S("Olivia ___ breakfast at 8 o'clock.",["has","have","haves"],"have → she has"),
+  S("___ you run in the park?",["Do","Does","Are"],"Question with you → Do"),
+  S("Olivia's mum ___ a cake on Sundays.",["makes","make","made"],"her mum = she → add -s"),
+  S("Olivia ___ to school by bus.",["goes","gos","go"],"go → she goes (+es)"),
+  S("I ___ letters. I write messages.",["don't write","doesn't write","not write"],"I → don't + verb"),
+]);
+
+// 3 past forms
+oquiz("oq-forms",V.map(x=>{
+  const reg=x.v.endsWith("e")?x.v+"d":x.v+"ed";
+  return {prompt:`<span class="big">${x.v}</span>${pronLine(x)}`,choices:[x.p,reg,x.s3],
+    hint:"Irregular verb → no -ed!",after:`${x.e} ${x.v} → <b>${x.p}</b> <span class="pron">${x.pipa} · 🗣️ <b>${x.psd}</b></span>${sbtn(x.v+". "+x.p)}`,speak:x.p};
+}));
+
+// 3 past sentences
+oquiz("oq-past",[
+  S("Yesterday Olivia ___ a song at school.",["sang","singed","sings"],"sing → sang (irregular)"),
+  S("Last weekend I ___ a new dress.",["bought","buyed","buy"],"buy → bought"),
+  S("Olivia ___ to the cinema. She stayed at home.",["didn't go","didn't went","doesn't go"],"didn't + verb (go)"),
+  S("___ you see the film last night?",["Did","Do","Were"],"Past question → Did"),
+  S("Olivia ___ a letter to her grandma.",["wrote","writed","writes"],"write → wrote"),
+  S("We ___ pizza for dinner last night.",["ate","eated","eat"],"eat → ate"),
+  S("Did Olivia ride her bike? No, she ___.",["didn't","doesn't","wasn't"],"Did…? → No, she didn't"),
+  S("I ___ lots of photos on holiday.",["took","taked","take"],"take → took"),
+]);
+
+// 4 mix
+oquiz("oq-mix",[
+  S("Olivia rides her bike every day. Yesterday she ___ her bike too.",["rode","rides","ride"],"Yesterday → past → rode"),
+  S("Every morning I ___ milk.",["drink","drank","drinks"],"Every morning → present · I → drink"),
+  S("Last Saturday Olivia ___ a cake.",["made","makes","maked"],"Last Saturday → past → made"),
+  S("___ Olivia usually do her homework at night?",["Does","Did","Do"],"usually → present · Olivia → Does"),
+  S("Olivia didn't ___ her friends yesterday.",["see","saw","sees"],"didn't + verb (see)"),
+  S("My dad ___ me a present last Christmas.",["gave","gives","gived"],"last Christmas → past → gave"),
+  S("Olivia ___ fast every Saturday.",["runs","ran","run"],"every Saturday → present · Olivia → runs"),
+  S("___ you have fun yesterday?",["Did","Do","Were"],"yesterday + question → Did"),
+  S("Olivia doesn't ___ a uniform at the weekend.",["wear","wears","wore"],"doesn't + verb (wear)"),
+  S("We went to the park yesterday and ___ ice cream.",["had","have","haved"],"yesterday → past → had"),
+]);
+
+// builder
+$("bd-verb").innerHTML=V.map(x=>`<option value="${x.v}">${x.e} ${x.c}</option>`).join("");
+function build(){
+  const type=$("bd-type").value, subj=$("bd-subj").value, x=VB[$("bd-verb").value];
+  const [tense,when]=$("bd-time").value.split("|");
+  const obj=x.c.slice(x.v.length+1), he=subj==="Olivia";
+  const Subj=subj==="I"?"I":subj, cap=s=>s[0].toUpperCase()+s.slice(1);
+  const pron={I:"I",you:"I",Olivia:"she",we:"we","my friends":"they"}[subj];
+  let s,ans;
+  if(tense==="p"){
+    const aux=he?"does":"do";
+    if(type==="a") s=`${cap(Subj)} <b>${he?x.s3:x.v}</b> ${obj} ${when}.`;
+    else if(type==="n") s=`${cap(Subj)} <b>${aux}n't ${x.v}</b> ${obj} ${when}.`;
+    else {s=`<b>${cap(aux)}</b> ${Subj} <b>${x.v}</b> ${obj} ${when}?`; ans=`Yes, ${pron} ${pron==="she"?"does":"do"}. / No, ${pron} ${pron==="she"?"doesn't":"don't"}.`}
+  } else {
+    if(type==="a") s=`${cap(Subj)} <b>${x.p}</b> ${obj} ${when}.`;
+    else if(type==="n") s=`${cap(Subj)} <b>didn't ${x.v}</b> ${obj} ${when}.`;
+    else {s=`<b>Did</b> ${Subj} <b>${x.v}</b> ${obj} ${when}?`; ans=`Yes, ${pron} did. / No, ${pron} didn't.`}
+  }
+  $("bd-out").innerHTML=`${x.e} ${s}`;
+  $("bd-ans").textContent=ans?"Answer: "+ans:"Now Olivia says it about her life! 🗣️";
+}
+["bd-type","bd-subj","bd-verb","bd-time"].forEach(id=>$(id).onchange=build);
+$("bd-say").hidden=!canSpeak;
+$("bd-say").onclick=()=>speak($("bd-out").textContent.replace(/^\S+\s/,""));
+build(); oProg();
+
+const Q=(c,id,items,pics)=>{c.add(items.length);oquiz(id,items,pics,c.mark)};
+
+/* ---------- Greta's actions (I) ---------- */
+const gC=counter("gprog");
+Q(gC,"gq-present",[
+  S("I ___ to school by bike every day.",["ride","rides","rode"],"I → no -s"),
+  S("I ___ breakfast at half past seven.",["have","has","had"],"I → have (she has)"),
+  S("I ___ coffee. I drink milk.",["don't drink","doesn't drink","not drink"],"I → don't + verb"),
+  S("I always ___ my homework after lunch.",["do","does","did"],"always → present · I → do"),
+  S("I ___ photos of my cat every day.",["take","takes","took"],"I → no -s"),
+  S("I ___ a uniform at school.",["wear","wears","wore"],"I → no -s"),
+  S("I ___ pizza on Fridays with my family.",["eat","eats","ate"],"on Fridays → present · I → eat"),
+  S("I ___ songs. I'm shy!",["don't sing","doesn't sing","no sing"],"I → don't + verb"),
+  S("I ___ in the park on Saturdays.",["run","runs","ran"],"I → no -s"),
+  S("I ___ my grandma every Sunday.",["see","sees","saw"],"every Sunday → present · I → see"),
+]);
+Q(gC,"gq-past",[
+  S("Yesterday I ___ a cake with my mum.",["made","maked","make"],"make → made"),
+  S("Last weekend I ___ to the beach.",["went","goed","go"],"go → went"),
+  S("I ___ a new T-shirt on Saturday.",["bought","buyed","buy"],"buy → bought"),
+  S("I ___ my bike yesterday. It was raining.",["didn't ride","didn't rode","don't ride"],"didn't + verb (ride)"),
+  S("Last night I ___ a funny film.",["saw","seed","see"],"see → saw"),
+  S("Yesterday I ___ a letter to Olivia.",["wrote","writed","write"],"write → wrote"),
+  S("Yesterday I ___ lots of water. It was hot!",["drank","drinked","drink"],"drink → drank"),
+  S("I ___ pizza last night. I ate pasta.",["didn't eat","didn't ate","don't eat"],"didn't + verb (eat)"),
+  S("On my birthday I ___ my friends some sweets.",["gave","gived","give"],"give → gave"),
+  S("Last Friday I ___ a lot of homework.",["had","haved","have"],"have → had"),
+]);
+Q(gC,"gq-int",[
+  S("Do you sing in the shower? 👍 ___",["Yes, I do.","Yes, I does.","Yes, you do."],"Do you…? → Yes, I do."),
+  S("Do you drink coffee? 👎 ___",["No, I don't.","No, I doesn't.","No, I didn't."],"Do you…? → No, I don't."),
+  S("Did you go to the park yesterday? 👍 ___",["Yes, I did.","Yes, I do.","Yes, I was."],"Did you…? → Yes, I did."),
+  S("Did you buy a present for Olivia? 👍 ___",["Yes, I did.","Yes, I bought.","Yes, I do."],"Did you…? → Yes, I did."),
+  S("Did you see a film last night? 👎 ___",["No, I didn't.","No, I don't.","No, I wasn't."],"Did you…? → No, I didn't."),
+  S("___ you write letters? Yes, I do.",["Do","Does","Did"],"Answer: I do → question: Do you…?"),
+  S("___ you take photos last weekend? Yes, I did.",["Did","Do","Does"],"last weekend → Did you…?"),
+  S("What ___ you eat yesterday? I ate pizza.",["did","do","does"],"yesterday → What did you…?"),
+  S("What do you wear at school? I ___ a uniform.",["wear","wears","wore"],"What do you…? → I wear…"),
+  S("What did you make yesterday? I ___ a cake.",["made","make","makes"],"What did you…? → I made…"),
+]);
+
+/* ---------- Olivia and Greta's actions (she / we) ---------- */
+const bC=counter("bprog");
+$("bt-verb").innerHTML=V.map(x=>`<option value="${x.v}">${x.e} ${x.c}</option>`).join("");
+function bTable(){
+  const x=VB[$("bt-verb").value], o=x.c.slice(x.v.length+1);
+  const rows=[
+    ["Present","✔",`She <b>${x.s3}</b> ${o}.`,`We <b>${x.v}</b> ${o}.`],
+    ["","✖",`She <b>doesn't ${x.v}</b> ${o}.`,`We <b>don't ${x.v}</b> ${o}.`],
+    ["","?",`<b>Does</b> she <b>${x.v}</b> ${o}?`,`<b>Do</b> we <b>${x.v}</b> ${o}?`],
+    null,
+    ["Past","✔",`She <b>${x.p}</b> ${o}.`,`We <b>${x.p}</b> ${o}.`],
+    ["","✖",`She <b>didn't ${x.v}</b> ${o}.`,`We <b>didn't ${x.v}</b> ${o}.`],
+    ["","?",`<b>Did</b> she <b>${x.v}</b> ${o}?`,`<b>Did</b> we <b>${x.v}</b> ${o}?`],
+  ];
+  const plain=h=>h.replace(/<[^>]+>/g,"");
+  $("bt-body").innerHTML=rows.map(r=>r?`<tr><td class="tn">${r[0]}</td><td class="ty">${r[1]}</td><td class="s" data-say="${plain(r[2])}">${r[2]}</td><td class="s" data-say="${plain(r[3])}">${r[3]}</td></tr>`:`<tr class="gapr"><td colspan="4"></td></tr>`).join("");
+}
+$("bt-verb").onchange=bTable; bTable();
+Q(bC,"bq-present",[
+  S("Olivia ___ songs every day.",["sings","sing","singing"],"Olivia = she → add -s"),
+  S("Greta: \"Olivia and I ___ our bikes to school.\"",["ride","rides","riding"],"Olivia and I = we → no -s"),
+  S("___ goes to school by bus.",["She","We","I"],"goes (with -es) → she"),
+  S("___ have breakfast together on Sundays.",["We","She","He"],"have (no -s) → we · she has"),
+  S("Olivia ___ coffee.",["doesn't drink","don't drink","doesn't drinks"],"she → doesn't + verb"),
+  S("We ___ a uniform at the weekend.",["don't wear","doesn't wear","not wear"],"we → don't + verb"),
+  S("___ Olivia make cakes?",["Does","Do","Is"],"Question with she → Does"),
+  S("___ we eat pizza on Fridays?",["Do","Does","Are"],"Question with we → Do"),
+  S("Olivia ___ her homework at night.",["does","do","dos"],"do → she does"),
+  S("Every day we ___ photos of our cats.",["take","takes","took"],"we → no -s"),
+]);
+Q(bC,"bq-past",[
+  S("Yesterday Olivia ___ a song.",["sang","sings","singed"],"sing → sang"),
+  S("Yesterday we ___ a song too.",["sang","sing","sangs"],"Past: the same for she and we → sang"),
+  S("Olivia and I ___ to the park last weekend.",["went","goes","go"],"go → went"),
+  S("Olivia ___ a dress yesterday. She wore jeans.",["didn't wear","doesn't wear","didn't wore"],"didn't + verb (wear)"),
+  S("We ___ pizza. We ate pasta.",["didn't eat","don't eat","didn't ate"],"didn't + verb (eat)"),
+  S("___ Olivia buy a present?",["Did","Does","Do"],"Past question → Did"),
+  S("___ we see the film? Yes, we did.",["Did","Do","Were"],"Answer: we did → Did we…?"),
+  S("Olivia ___ a letter to Greta.",["wrote","writes","writed"],"write → wrote"),
+  S("We ___ our bikes to the beach.",["rode","ride","rided"],"ride → rode"),
+  S("Olivia ___ fun on Saturday.",["had","has","haved"],"have → had"),
+]);
+
+/* ---------- Right now! (present continuous) ---------- */
+const nC=counter("nprog");
+const ING={sing:["singing","singging","singeing"],wear:["wearing","wearring","weareing"],drink:["drinking","drinkking","drinkeing"],
+  give:["giving","giveing","givving"],do:["doing","doeing","dooing"],make:["making","makeing","makking"],run:["running","runing","runeing"],
+  write:["writing","writeing","writting"],take:["taking","takeing","takking"],eat:["eating","eatting","eateing"],see:["seeing","seing","seeeing"],
+  buy:["buying","buing","buyying"],go:["going","goeing","goinng"],ride:["riding","rideing","ridding"],have:["having","haveing","havving"]};
+Q(nC,"nq-ing",V.map(x=>{
+  const c=ING[x.v], e=/[^e]e$/.test(x.v);
+  return {prompt:`<span class="big">${x.v}</span>${pronLine(x)}`,choices:c,
+    hint:x.v==="run"?"run → double n + ing":e?"Ends in e → take away e + ing":"Just add -ing",
+    after:`${x.e} ${x.v} → <b>${c[0]}</b> ${sbtn(c[0])}`,speak:c[0]};
+}));
+const L=(pic,who,choices,hint)=>({prompt:`<span class="big" style="font-size:clamp(48px,12vw,72px)">${pic}</span><span class="who-tag">${who}</span>`,
+  choices,hint,after:`<span><b>${choices[0]}</b></span>${sbtn(choices[0])}`,speak:choices[0]});
+Q(nC,"nq-look",[
+  L("👧🏽🎤","Olivia",["She is singing.","She are singing.","She singing."],"she → is + -ing"),
+  L("👧🏼👗","Greta says: “Me!”",["I am wearing a dress.","I is wearing a dress.","I wearing a dress."],"I → am + -ing"),
+  L("👧🏽👧🏼🍰","Olivia and Greta",["We are eating cake.","We is eating cake.","We eating cake."],"we → are + -ing"),
+  L("👨📸","Olivia's dad",["He is taking photos.","He are taking photos.","He is takeing photos."],"he → is · take → taking"),
+  L("👦👦🏃","The boys",["They are running.","They are runing.","They is running."],"they → are · run → running"),
+  L("👧🏽🎁👧🏼","Olivia and Greta",["Olivia is giving Greta a present.","Olivia giving Greta a present.","Olivia is giveing Greta a present."],"is + giving (no e)"),
+  L("👵🥤","Grandma",["She is drinking lemonade.","She is drink lemonade.","She are drinking lemonade."],"she → is + drinking"),
+  L("👧🏼✍️💌","Greta says: “Me!”",["I am writing a card.","I am writeing a card.","I are writing a card."],"I → am · write → writing"),
+]);
+Q(nC,"nq-party",[
+  S("Look! Olivia ___ “Happy Birthday”.",["is singing","sings","are singing"],"Look! → now → is + -ing"),
+  S("Greta: “I ___ my new party dress.”",["am wearing","is wearing","wear"],"I → am + -ing"),
+  S("Olivia's dad ___ photos of us.",["is taking","are taking","takes"],"he → is + taking"),
+  S("We ___ cake now. Yum!",["are eating","is eating","eating"],"we → are + -ing"),
+  S("Olivia ___ coffee. She's drinking juice.",["isn't drinking","aren't drinking","doesn't drinking"],"she → isn't + -ing"),
+  S("The boys ___ in the garden.",["are running","is running","are runing"],"they → are · running (double n)"),
+  S("___ you having fun, Greta? Yes, I am!",["Are","Is","Do"],"you → Are you…?"),
+  S("___ Olivia riding her bike? No, she isn't.",["Is","Are","Does"],"Olivia → Is she…?"),
+  S("Shh! Mum ___ a surprise cake in the kitchen.",["is making","is makeing","makes"],"Shh! → now · make → making"),
+  S("The party is over. We ___ home now.",["are going","is going","go"],"we → are + going"),
+]);
+Q(nC,"nq-mix",[
+  S("Greta usually wears jeans, but today she ___ a party dress.",["is wearing","wears","wore"],"today → now → is wearing"),
+  S("Every day Olivia ___ to school by bus.",["goes","is going","went"],"Every day → goes"),
+  S("Yesterday we ___ presents for Greta.",["bought","are buying","buy"],"Yesterday → bought"),
+  S("Look! We ___ in the rain!",["are running","run","ran"],"Look! → are running"),
+  S("Olivia always ___ milk at breakfast.",["drinks","is drinking","drank"],"always → drinks"),
+  S("Last night I ___ a film with Olivia.",["saw","am seeing","see"],"Last night → saw"),
+  S("Shh! Olivia ___ a letter now.",["is writing","writes","wrote"],"now → is writing"),
+  S("We ___ pizza every Friday.",["eat","are eating","ate"],"every Friday → eat"),
+]);
+</script>
+
+</body>
+</html>
