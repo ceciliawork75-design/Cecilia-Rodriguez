@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's celebrate together!</title>
+<style>
+/* VOICE: warm, playful end-of-year class for a child
+   IDEA: a holiday greeting card with stations
+   PICTURE: illustrated scenes (family dinner, beach, fireworks, park)
+   COLOUR and TYPE: brand navy, yellow, pink; rounded bold sans
+   LAYOUT: logo header, step tabs, one big station at a time */
+:root{--navy:#154a94;--yel:#f5b800;--pink:#e91e63;--blue:#1e88e5;--ink:#1d2b4f;--soft:#f3f6fc;--line:#dbe3f0;--ok:#1f9d55;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Trebuchet MS",system-ui,Arial,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.5}
+header{text-align:center;padding:14px 12px 6px;background:linear-gradient(#fff, #fff)}
+header img{width:min(340px,80vw);height:auto}
+header h1{margin:4px 0 2px;font-size:clamp(28px,5vw,44px);line-height:1.05;color:var(--navy)}
+header h1 span{color:var(--pink)}
+.stripe{height:8px;background:linear-gradient(90deg,var(--navy) 0 33%,var(--yel) 33% 66%,var(--pink) 66%)}
+nav{position:sticky;top:0;z-index:5;background:#fff;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line)}
+nav button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;color:var(--navy);cursor:pointer}
+nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:clamp(24px,4vw,34px);margin:4px 0 6px;color:var(--navy)}
+.lead{font-size:19px;margin:0 0 14px}
+.es{color:#6a7690;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+.btn{border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;background:var(--navy);color:#fff;font-size:18px}
+.btn.y{background:var(--yel);color:var(--ink)}.btn.p{background:var(--pink)}
+.moods{display:flex;gap:12px;flex-wrap:wrap}
+.mood{flex:1 1 140px;border:3px solid var(--line);border-radius:18px;background:#fff;padding:14px;text-align:center;cursor:pointer;font:inherit;font-weight:700;font-size:18px}
+.mood svg{width:70px;height:70px;display:block;margin:0 auto 6px}
+.mood.on{border-color:var(--pink);background:#fde8f0}
+.frame{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:20px;font-weight:700;margin-top:12px}
+.scene svg{width:100%;height:auto;border-radius:14px;display:block}
+.qs{margin:10px 0 0;padding-left:20px}.qs li{margin:4px 0}
+.wheel-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:700px){.wheel-box{grid-template-columns:1fr}}
+.wheel{position:relative;width:min(360px,80vw);aspect-ratio:1;margin:0 auto}
+.wheel svg{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.17,.67,.2,1)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:28px solid var(--ink)}
+.bigq{font-size:clamp(22px,3.6vw,32px);font-weight:800;color:var(--navy);min-height:3em}
+.flip{perspective:900px;cursor:pointer;height:190px}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
+.flip .f{color:#fff;font-size:26px;font-weight:800}
+.flip .b{transform:rotateY(180deg);background:#fff;border:3px solid var(--line);font-size:18px}
+.flip .f small{font-size:14px;font-weight:600;opacity:.9;margin-top:8px}
+.match{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{border:3px solid var(--line);border-radius:14px;background:#fff;padding:14px 8px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;min-height:64px}
+.tile.sel{border-color:var(--yel);background:#fff6d6}
+.tile.done{border-color:var(--ok);background:#e3f6ea;color:var(--ok);cursor:default}
+.tile.wrong{border-color:var(--bad);background:#fde8e8}
+.mcq{border-bottom:1px solid var(--line);padding:12px 0}
+.mcq .q{font-weight:800;font-size:19px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-size:17px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:#e3f6ea}.opt.bad{border-color:var(--bad);background:#fde8e8}
+.score{font-size:24px;font-weight:800;color:var(--pink);margin-top:12px}
+.draw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.draw{grid-template-columns:1fr}}
+.timer{font-size:56px;font-weight:800;color:var(--navy);text-align:center}
+.wish{border:4px dashed var(--yel);border-radius:22px;padding:22px;text-align:center;background:#fffbea}
+.wish input{width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:12px;margin:10px 0}
+.wish .out{font-size:clamp(24px,4vw,36px);font-weight:800;color:var(--pink);min-height:1.4em}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){.wheel svg,.flip .in{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Dígalo en inglés">
+  <h1>Let’s celebrate <span>together!</span></h1>
+  <div class="es">End-of-year class · Family, celebrations, holidays and happy moments</div>
+</header>
+<div class="stripe"></div>
+<nav id="nav"></nav>
+<main id="main">
+
+<section id="hello">
+  <h2>1 · Hello! How are you today?</h2>
+  <p class="lead">Choose a face and say a sentence. <span class="es">Elegí una carita y decí una oración.</span></p>
+  <div class="moods" id="moods"></div>
+  <div class="frame" id="moodFrame">I feel … today because …</div>
+  <div class="card" style="margin-top:14px"><b>Talk:</b> What’s your favourite celebration? Christmas, New Year, your birthday…?<br><span class="es">Frase: My favourite celebration is … because …</span></div>
+</section>
+
+<section id="pictures">
+  <h2>2 · Look and talk</h2>
+  <p class="lead">Look at the pictures. Answer: <b>Who</b> is in the picture? <b>What</b> are they doing? <b>Where</b> are they?</p>
+  <div class="grid" id="scenes"></div>
+</section>
+
+<section id="words">
+  <h2>3 · Word game: match the pairs</h2>
+  <p class="lead">Tap an English word and then its meaning in Spanish. <span class="es">Tocá una palabra y después su traducción.</span></p>
+  <div class="match" id="match"></div>
+  <div class="score" id="matchScore"></div>
+  <p><button class="btn y" id="matchAgain">New game ↺</button></p>
+</section>
+
+<section id="spin">
+  <h2>4 · Spin and talk!</h2>
+  <p class="lead">Spin the wheel and answer the question with a full sentence. Then ask the teacher the same question!</p>
+  <div class="wheel-box">
+    <div class="wheel"><div class="pointer"></div><svg id="wheel" viewBox="-110 -110 220 220"></svg></div>
+    <div><div class="bigq" id="spinQ">Press SPIN!</div><p><button class="btn p" id="spinBtn">SPIN ⟳</button></p><div class="frame" id="spinHelp">Help: …</div></div>
+  </div>
+</section>
+
+<section id="values">
+  <h2>5 · Values cards</h2>
+  <p class="lead">Tap a card to turn it. Read the sentence and give an example from your life. <span class="es">Tocá la tarjeta y contá un ejemplo.</span></p>
+  <div class="grid" id="vals"></div>
+</section>
+
+<section id="draw">
+  <h2>6 · Draw and show!</h2>
+  <div class="draw">
+    <div class="card">
+      <p class="lead" style="margin-bottom:6px"><b>On paper, draw a happy moment of this year</b> (a celebration, a holiday, a day with people you love). Then show it to the camera and talk about it!</p>
+      <p class="es">Dibujá en papel un momento feliz de este año y mostralo a la cámara.</p>
+      <div class="frame">This is … <br>In my picture there is/are … <br>We are … (eating / playing / swimming / dancing) <br>It was a happy moment because …</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="timer" id="timer">5:00</div>
+      <p><button class="btn" id="tStart">Start ▸</button> <button class="btn y" id="tReset">Reset</button></p>
+      <p class="es">Choose the time:</p>
+      <p><button class="btn y" data-m="3">3 min</button> <button class="btn y" data-m="5">5 min</button> <button class="btn y" data-m="8">8 min</button></p>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>7 · Final quiz</h2>
+  <p class="lead">Choose the correct answer. Each one is 1 point!</p>
+  <div id="quizBox"></div>
+  <div class="score" id="quizScore"></div>
+  <p><button class="btn y" id="quizAgain">Play again ↺</button></p>
+</section>
+
+<section id="wish">
+  <h2>8 · My wish for 2027</h2>
+  <div class="wish">
+    <p class="lead">Write your wish for next year and press the button! <span class="es">Escribí tu deseo para el año que viene.</span></p>
+    <input id="wishIn" placeholder="My wish for 2027 is to …" maxlength="120">
+    <p><button class="btn p" id="wishBtn">Make my wish ★</button></p>
+    <div class="out" id="wishOut"></div>
+    <p style="margin-top:18px;font-size:22px;font-weight:800;color:var(--navy)">Thank you for a wonderful year! Happy holidays! <br><span style="color:var(--pink)">Your teacher, Cecilia</span></p>
+  </div>
+</section>
+</main>
+<canvas class="confetti" id="conf"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* tabs */
+const TABS=[['hello','1 Hello'],['pictures','2 Look & talk'],['words','3 Word game'],['spin','4 Spin'],['values','5 Values'],['draw','6 Draw'],['quiz','7 Quiz'],['wish','8 My wish']];
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));try{history.replaceState(null,'','#'+id)}catch(e){}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.t);scrollTo({top:0})});
+show(TABS.some(t=>'#'+t[0]===location.hash)?location.hash.slice(1):'hello');
+
+/* moods */
+const face=(c,m)=>`<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="32" fill="${c}"/><circle cx="24" cy="28" r="4" fill="#1d2b4f"/><circle cx="46" cy="28" r="4" fill="#1d2b4f"/><path d="${m}" stroke="#1d2b4f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const MOODS=[['happy','#ffd54f','M20 42 Q35 56 50 42'],['excited','#ffb74d','M20 40 Q35 60 50 40 Z'],['relaxed','#a5d6a7','M22 44 Q35 50 48 44'],['tired','#b0bec5','M24 46 L46 46'],['nervous','#ce93d8','M20 46 Q26 40 32 46 Q38 52 44 46 Q48 42 50 46']];
+$('#moods').innerHTML=MOODS.map(m=>`<button class="mood" data-m="${m[0]}">${face(m[1],m[2])}I feel ${m[0]}</button>`).join('');
+document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('on',x===b));$('#moodFrame').textContent=`I feel ${b.dataset.m} today because …`;});
+
+/* scenes */
+const person=(x,y,shirt,hair,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-34" r="11" fill="#f2c9a0"/><path d="M-11 -38 Q0 -52 11 -38 Q11 -44 0 -47 Q-11 -44 -11 -38Z" fill="${hair}"/><rect x="-12" y="-22" width="24" height="30" rx="8" fill="${shirt}"/><circle cx="-4" cy="-35" r="1.6" fill="#333"/><circle cx="4" cy="-35" r="1.6" fill="#333"/><path d="M-4 -29 Q0 -26 4 -29" stroke="#333" stroke-width="1.5" fill="none"/></g>`;
+const SC=[
+{t:'A family dinner',s:`<rect width="320" height="200" fill="#fff3e0"/><rect y="150" width="320" height="50" fill="#d7a86e"/><rect x="230" y="30" width="60" height="50" fill="#bbdefb" stroke="#8d6e63" stroke-width="4"/><polygon points="40,140 60,60 80,140" fill="#2e7d32"/><circle cx="60" cy="58" r="5" fill="#f5b800"/><circle cx="52" cy="100" r="4" fill="#e91e63"/><circle cx="68" cy="118" r="4" fill="#1e88e5"/>${person(120,150,'#e91e63','#5d4037')}${person(165,152,'#1e88e5','#212121')}${person(210,150,'#f5b800','#8d6e63')}${person(250,156,'#7e57c2','#bdbdbd',.85)}<rect x="100" y="140" width="170" height="14" rx="4" fill="#fff" stroke="#ccc"/><ellipse cx="185" cy="138" rx="18" ry="6" fill="#ff7043"/>`,q:['Who is in the picture?','What are they doing? (They are eating / talking / laughing.)','What celebration is it?']},
+{t:'Summer holidays',s:`<rect width="320" height="200" fill="#bbe3ff"/><circle cx="270" cy="38" r="20" fill="#ffca28"/><rect y="95" width="320" height="45" fill="#1e88e5"/><path d="M0 130 Q160 110 320 130 V200 H0Z" fill="#f5d48c"/><path d="M60 150 Q85 110 110 150Z" fill="#e91e63"/><line x1="85" y1="125" x2="85" y2="170" stroke="#555" stroke-width="3"/>${person(160,172,'#ffb300','#4e342e')}${person(205,175,'#26a69a','#212121',.8)}<circle cx="250" cy="165" r="12" fill="#fff" stroke="#e91e63" stroke-width="4"/><path d="M20 112 q8 -5 16 0 q8 5 16 0" stroke="#fff" stroke-width="2" fill="none"/>`,q:['Where are they?','What can you see? (sea, sand, sun, umbrella, ball)','Do you prefer the beach or the mountains? Why?']},
+{t:'Happy New Year!',s:`<rect width="320" height="200" fill="#1a2350"/><g stroke-width="3" stroke-linecap="round"><g stroke="#f5b800" transform="translate(80 55)"><line x1="0" y1="-22" x2="0" y2="22"/><line x1="-22" y1="0" x2="22" y2="0"/><line x1="-15" y1="-15" x2="15" y2="15"/><line x1="-15" y1="15" x2="15" y2="-15"/></g><g stroke="#e91e63" transform="translate(240 45)"><line x1="0" y1="-18" x2="0" y2="18"/><line x1="-18" y1="0" x2="18" y2="0"/><line x1="-12" y1="-12" x2="12" y2="12"/><line x1="-12" y1="12" x2="12" y2="-12"/></g><g stroke="#4fc3f7" transform="translate(165 75)"><line x1="0" y1="-14" x2="0" y2="14"/><line x1="-14" y1="0" x2="14" y2="0"/></g></g><rect y="160" width="320" height="40" fill="#283593"/>${person(110,175,'#e91e63','#5d4037')}${person(160,178,'#f5b800','#212121')}${person(210,175,'#26a69a','#8d6e63')}<text x="160" y="125" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Arial">2027</text>`,q:['What are the people doing? (They are celebrating / watching fireworks.)','What time is it? (It is midnight!)','What do you do on New Year’s Eve?']},
+{t:'A day in the park',s:`<rect width="320" height="200" fill="#d9f2ff"/><rect y="120" width="320" height="80" fill="#8bc34a"/><circle cx="60" cy="80" r="35" fill="#2e7d32"/><rect x="55" y="100" width="10" height="40" fill="#6d4c41"/><rect x="150" y="150" width="110" height="30" fill="#ef5350" rx="4"/><g fill="#fff"><rect x="160" y="150" width="10" height="30"/><rect x="190" y="150" width="10" height="30"/><rect x="220" y="150" width="10" height="30"/></g>${person(170,150,'#1e88e5','#212121')}${person(230,150,'#f5b800','#5d4037')}<path d="M270 70 l20 -12 l6 22z" fill="#e91e63"/><line x1="283" y1="80" x2="250" y2="140" stroke="#555"/>`,q:['Who is in the park?','What are they doing? (having a picnic / flying a kite)','What do you like doing with your family or friends?']}];
+$('#scenes').innerHTML=SC.map(s=>`<div class="card scene"><svg viewBox="0 0 320 200">${s.s}</svg><h3 style="margin:10px 0 0;color:#154a94">${s.t}</h3><ul class="qs">${s.q.map(q=>`<li>${q}</li>`).join('')}</ul></div>`).join('');
+
+/* match game */
+const PAIRS=[['mother','madre'],['father','padre'],['sister','hermana'],['brother','hermano'],['grandmother','abuela'],['grandfather','abuelo'],['cousin','primo/a'],['aunt','tía'],['uncle','tío'],['holidays','vacaciones'],['gift','regalo'],['fireworks','fuegos artificiales'],['beach','playa'],['share','compartir'],['celebrate','celebrar'],['happy','feliz']];
+let sel=null,done=0,tries=0,round=[];
+function newMatch(){round=shuffle(PAIRS).slice(0,8);done=0;tries=0;sel=null;$('#matchScore').textContent='';
+  const tiles=shuffle([...round.map((p,i)=>({t:p[0],k:i})),...round.map((p,i)=>({t:p[1],k:i}))]);
+  $('#match').innerHTML=tiles.map(x=>`<button class="tile" data-k="${x.k}">${esc(x.t)}</button>`).join('');
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(b.classList.contains('done')||b===sel)return;
+    if(!sel){sel=b;b.classList.add('sel');return;}
+    tries++;const a=sel;sel=null;a.classList.remove('sel');
+    if(a.dataset.k===b.dataset.k){a.classList.add('done');b.classList.add('done');done++;if(done===round.length){$('#matchScore').textContent=`Great job! 8 pairs in ${tries} tries 🎉`;party();}}
+    else{a.classList.add('wrong');b.classList.add('wrong');setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong')},600);}});}
+$('#matchAgain').onclick=newMatch;newMatch();
+
+/* wheel */
+const QS=[
+['Would you rather spend Christmas at the beach or in the snow? Why?','I would rather … because it is …er than …'],
+['What is your favourite food at a celebration?','My favourite food is …'],
+['What do you like doing in the summer holidays?','In the summer holidays I like … (swimming, playing, reading)'],
+['Who do you usually celebrate Christmas with?','I usually celebrate with my … (you can say only what you want!)'],
+['What was the happiest moment of your year?','The happiest moment was when …'],
+['What makes a good friend?','A good friend is … (kind, funny, honest)'],
+['What are you thankful for this year?','I’m thankful for … because …'],
+['Which is better: a pool or the sea? Why?','I think the … is better than the … because …'],
+['What do you do on New Year’s Eve?','On New Year’s Eve I … (eat, watch fireworks, dance)'],
+['What is the best gift you can give someone without money?','The best gift is … (a hug, a drawing, time together)']];
+const COLS=['#154a94','#f5b800','#e91e63','#1e88e5','#26a69a'];
+const n=QS.length,step=360/n;
+let wh='';for(let i=0;i<n;i++){const a1=(i*step-90)*Math.PI/180,a2=((i+1)*step-90)*Math.PI/180;
+  wh+=`<path d="M0 0 L${100*Math.cos(a1)} ${100*Math.sin(a1)} A100 100 0 0 1 ${100*Math.cos(a2)} ${100*Math.sin(a2)}Z" fill="${COLS[i%COLS.length]}" stroke="#fff" stroke-width="2"/>`;
+  const am=((i+.5)*step-90)*Math.PI/180;wh+=`<text x="${66*Math.cos(am)}" y="${66*Math.sin(am)+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Arial">${i+1}</text>`;}
+wh+='<circle r="16" fill="#fff" stroke="#1d2b4f" stroke-width="3"/>';
+$('#wheel').innerHTML=wh;let rot=0,spinning=false;
+$('#spinBtn').onclick=()=>{if(spinning)return;spinning=true;const k=Math.floor(Math.random()*n);
+  rot+=360*5+(360-(k+.5)*step)-(rot%360);$('#wheel').style.transform=`rotate(${rot}deg)`;$('#spinQ').textContent='…';$('#spinHelp').textContent='Help: …';
+  setTimeout(()=>{$('#spinQ').textContent=`${k+1}. ${QS[k][0]}`;$('#spinHelp').textContent='Help: '+QS[k][1];spinning=false;},3300);};
+
+/* values */
+const VAL=[['Family is love','#e91e63','We help and care for each other.','La familia es amor.'],['Sharing is caring','#154a94','I share my toys, my food and my time.','Compartir es cuidar.'],['Be kind','#26a69a','I say nice words and I help others.','Sé amable.'],['Say thank you','#f5b800','Thank you for helping me!','Decí gracias.'],['Respect everyone','#1e88e5','I listen when other people speak.','Respetá a todos.'],['Have fun together','#7e57c2','We laugh, play and celebrate together.','Divertirse juntos.']];
+$('#vals').innerHTML=VAL.map(v=>`<div class="flip"><div class="in"><div class="f" style="background:${v[1]}">${v[0]}<small>Tap me!</small></div><div class="b"><b style="color:${v[1]};font-size:21px">${v[0]}</b><div>${v[2]}</div><div class="es">${v[3]}</div><div style="margin-top:6px"><b>Your example:</b> “I … ”</div></div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'));
+
+/* timer */
+let secs=300,left=300,tid=null;const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const tick=()=>{left--;$('#timer').textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(tid);tid=null;$('#timer').textContent='Time’s up! Show me!';party();}};
+$('#tStart').onclick=()=>{if(tid){clearInterval(tid);tid=null;$('#tStart').textContent='Start ▸';return;}if(left<=0)left=secs;tid=setInterval(tick,1000);$('#tStart').textContent='Pause ❚❚';};
+$('#tReset').onclick=()=>{clearInterval(tid);tid=null;left=secs;$('#timer').textContent=fmt(left);$('#tStart').textContent='Start ▸';};
+document.querySelectorAll('[data-m]').forEach(b=>{if(b.classList.contains('mood'))return;b.onclick=()=>{secs=left=b.dataset.m*60;clearInterval(tid);tid=null;$('#timer').textContent=fmt(left);$('#tStart').textContent='Start ▸';};});
+
+/* quiz */
+const QZ=[
+['My mother’s mother is my…',['aunt','grandmother','sister'],1],
+['We watch ___ on New Year’s Eve.',['fireworks','waterfalls','reefs'],0],
+['Summer is ___ than winter.',['hot','hotter','the hottest'],1],
+['Christmas is ___ celebration of the year for me!',['the best','better','good'],0],
+['___ you celebrate with your family?',['Does','Are','Do'],2],
+['Where ___ you go on holiday?',['do','does','is'],0],
+['“Sharing is caring” means…',['Compartir es cuidar','Comprar es cuidar','Correr es cuidar'],0],
+['Someone gives you a gift. You say…',['Sorry!','Thank you!','Goodbye!'],1]];
+let qs={};
+function newQuiz(){qs={};$('#quizScore').textContent='';
+  $('#quizBox').innerHTML=QZ.map((q,i)=>`<div class="mcq" data-i="${i}"><div class="q">${i+1}. ${esc(q[0])}</div><div class="opts">${q[1].map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('.mcq').forEach(m=>{const i=+m.dataset.i;m.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(i in qs)return;const ok=+o.dataset.k===QZ[i][2];qs[i]=ok;o.classList.add(ok?'ok':'bad');if(!ok)m.querySelectorAll('.opt')[QZ[i][2]].classList.add('ok');
+    if(Object.keys(qs).length===QZ.length){const c=Object.values(qs).filter(Boolean).length;$('#quizScore').textContent=`Your score: ${c} / ${QZ.length} ${c>=6?'— Excellent! 🌟':'— Good work!'}`;if(c>=6)party();}});});}
+$('#quizAgain').onclick=newQuiz;newQuiz();
+
+/* wish */
+$('#wishBtn').onclick=()=>{const v=$('#wishIn').value.trim();$('#wishOut').textContent=v?'★ '+v+' ★':'★ My wish for 2027 is … ★';party();};
+
+/* confetti */
+const cv=$('#conf'),cx=cv.getContext('2d');let parts=[],anim=null;
+function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<140;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,c:COLS[i%COLS.length],r:4+Math.random()*5,a:Math.random()*6});
+  if(!anim)loop();}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);cx.restore();});
+  parts=parts.filter(p=>p.y<cv.height+20);if(parts.length)anim=requestAnimationFrame(loop);else{anim=null;cx.clearRect(0,0,cv.width,cv.height);}}
+}
+</script>
+</body>
+</html>
