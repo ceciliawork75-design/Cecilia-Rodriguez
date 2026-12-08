@@ -69,6 +69,7 @@ h2{font-size:clamp(24px,4vw,34px);margin:4px 0 6px;color:var(--navy)}
 .wish .out{font-size:clamp(24px,4vw,36px);font-weight:800;color:var(--pink);min-height:1.4em}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (prefers-reduced-motion:reduce){.wheel svg,.flip .in{transition:none}}
+.praise{margin-top:22px;text-align:center}.praise .msg{font-size:clamp(30px,6vw,52px);font-weight:900;color:var(--pink);min-height:1.2em;letter-spacing:1px}.praise .msg.pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -259,6 +260,15 @@ function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retur
   if(!anim)loop();}
 function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);cx.restore();});
   parts=parts.filter(p=>p.y<cv.height+20);if(parts.length)anim=requestAnimationFrame(loop);else{anim=null;cx.clearRect(0,0,cv.width,cv.height);}}
+/* praise at the end of each station */
+const PRAISE=['CONGRATS! 🎉','WELL DONE! ⭐','YOU ARE DOING GREAT! 💪','AMAZING JOB! 🌟','FANTASTIC! 🎊'];
+const ids=TABS.map(t=>t[0]);
+document.querySelectorAll('section').forEach(sec=>{const i=ids.indexOf(sec.id);const d=document.createElement('div');d.className='praise';
+  d.innerHTML=`<button class="btn y" style="font-size:20px">I did it! ✓</button>${i<ids.length-1?' <button class="btn" style="font-size:20px">Next ▸</button>':''}<div class="msg"></div>`;
+  const [done,next]=d.querySelectorAll('button');const m=d.querySelector('.msg');
+  done.onclick=()=>{m.classList.remove('pop');void m.offsetWidth;m.textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];m.classList.add('pop');party();};
+  if(next)next.onclick=()=>{show(ids[i+1]);scrollTo({top:0});};
+  sec.appendChild(d);});
 }
 </script>
 </body>
