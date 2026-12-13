@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digaloeningles English Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Logo palette: navy, yellow, pink, light blue on white */
+:root{
+  --navy:#014A96; --yellow:#FFC001; --pink:#FD1762; --pink-ink:#C8004A; --sky:#1E88E5;
+  --ink:#14233d; --muted:#4f5d75; --bg:#ffffff; --soft:#f3f6fb; --line:#d7e0ee;
+  --ok:#14874a; --bad:#c8004a;
+  --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Andika","Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.4;padding:16px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header img{width:220px;height:auto}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;color:var(--navy)}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:28px}
+.muted{color:var(--muted)}
+.card{border:3px solid var(--navy);border-radius:22px;padding:20px;background:#fff;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.btn{font:800 20px var(--display);padding:10px 22px;border-radius:14px;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.main{background:var(--navy);color:#fff}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+input[type=text]{font:700 20px var(--body);padding:10px 14px;border-radius:12px;border:3px solid var(--line);min-width:0}
+.code{font:800 44px/1 var(--display);letter-spacing:.12em;color:var(--pink)}
+.linkbox{font:700 16px var(--body);background:var(--soft);border-radius:12px;padding:10px 14px;word-break:break-all;flex:1 1 300px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:700 17px var(--display);border:3px solid var(--line);border-radius:999px;padding:6px 16px;background:#fff;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff}
+.status{font:700 14px var(--body);padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.status.on{background:#e3f6ea;color:var(--ok)}
+.status.off{background:#fde3ec;color:var(--bad)}
+
+/* track */
+.track{display:flex;flex-direction:column;gap:16px}
+.lane{display:grid;grid-template-columns:130px 1fr 150px;gap:14px;align-items:center}
+@media (max-width:700px){.lane{grid-template-columns:1fr}}
+.lname{font:800 26px var(--display);color:var(--navy);display:flex;align-items:center;gap:8px}
+.road{position:relative;height:72px;border-radius:18px;background:var(--soft);border:3px dashed var(--line);overflow:hidden}
+.road .fin{position:absolute;right:0;top:0;bottom:0;width:22px;
+  background:repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/11px 11px}
+.road .ticks{position:absolute;inset:0;display:flex}
+.road .ticks span{flex:1;border-right:2px solid #e6ecf5}
+.runner{position:absolute;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
+  display:grid;place-items:center;font:800 26px var(--display);color:#fff;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.15);
+  transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.stats{font:700 16px var(--body);color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.stats b{color:var(--ink);font-family:var(--display);font-size:22px}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.feed div{font-size:16px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.feed .ok{border-left:6px solid var(--ok)} .feed .bad{border-left:6px solid var(--bad)}
+.timer{font:800 40px/1 var(--display);color:var(--navy);font-variant-numeric:tabular-nums}
+.banner{text-align:center;border:4px solid var(--yellow);border-radius:22px;padding:18px;background:#fffbea}
+.banner h2{font-size:40px;color:var(--pink-ink)}
+
+/* player */
+.q{font:700 clamp(24px,5vw,34px)/1.35 var(--body);text-align:center;padding:8px 4px;min-height:2.8em;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.q .pic{font-size:64px;line-height:1}
+.q .sw{width:110px;height:70px;border-radius:14px;border:3px solid var(--ink)}
+.q .gap{display:inline-block;min-width:4ch;border-bottom:4px solid var(--navy)}
+.tag{align-self:center;font:700 15px var(--display);text-transform:uppercase;letter-spacing:.08em;padding:3px 14px;border-radius:999px;color:#fff}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{font:800 clamp(20px,4vw,28px) var(--display);padding:16px 10px;border-radius:18px;border:4px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;min-height:72px}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.runner{transition:none}.opt.wrong{animation:none}}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini .bar{height:16px;border-radius:999px;background:var(--soft);overflow:hidden}
+.mini .bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.big{font:800 clamp(40px,9vw,80px)/1 var(--display);color:var(--pink);text-align:center}
+.help{font-size:15px}
+.help li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="Digaloeningles: Creatividad, Compromiso, Fluidez">
+    <div class="row"><span class="status" id="net">offline</span></div>
+  </header>
+
+  <!-- HOME -->
+  <section id="v-home" class="card">
+    <h1>English Race</h1>
+    <p class="muted" style="margin:0">A live race for two (or more) players. The teacher shares the screen and everyone sees the runners move.</p>
+    <div class="row">
+      <button class="btn main" id="mk">🏁 I'm the teacher: create a race</button>
+    </div>
+    <div class="row">
+      <label for="joincode" style="font-weight:700">I'm a student. Race code:</label>
+      <input type="text" id="joincode" maxlength="8" placeholder="ABC123" autocomplete="off" style="width:10ch;text-transform:uppercase">
+      <button class="btn" id="joinbtn">Join</button>
+    </div>
+  </section>
+
+  <!-- TEACHER -->
+  <section id="v-teacher" hidden>
+    <div class="wrap">
+      <div class="card" id="t-setup">
+        <div class="row sp">
+          <div><span class="muted">Race code</span><div class="code" id="t-code"></div></div>
+          <div class="row"><span class="linkbox" id="t-link"></span><button class="btn" id="t-copy">Copy link</button></div>
+        </div>
+        <div><b>1. Send the link to Oli and Greta.</b> <span class="muted">They open it, choose their name and wait.</span></div>
+        <div class="chips" id="t-players"></div>
+        <div><b>2. Choose the content</b></div>
+        <div class="chips" id="t-cats"></div>
+        <div class="row"><b>3. Finish line:</b><div class="chips" id="t-goal"></div></div>
+        <div class="row"><button class="btn pink" id="t-start" disabled>Start the race!</button><span class="muted" id="t-hint">Waiting for players…</span></div>
+      </div>
+
+      <div class="card" id="t-race" hidden>
+        <div class="row sp"><h2 id="t-title">The race</h2><span class="timer" id="t-timer">0:00</span></div>
+        <div class="track" id="t-track"></div>
+        <div id="t-win" hidden></div>
+        <div class="row sp">
+          <b>Live answers</b>
+          <div class="row"><button class="btn" id="t-again">↺ New race</button></div>
+        </div>
+        <div class="feed" id="t-feed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYER -->
+  <section id="v-player" hidden>
+    <div class="wrap">
+      <div class="card" id="p-name">
+        <h2>Who are you?</h2>
+        <div class="row">
+          <button class="btn pink" data-name="Oli">Oli</button>
+          <button class="btn" data-name="Greta" style="background:var(--sky);border-color:var(--sky);color:#fff">Greta</button>
+          <input type="text" id="p-other" placeholder="Other name" maxlength="14" style="width:14ch">
+          <button class="btn" id="p-otherbtn">OK</button>
+        </div>
+      </div>
+      <div class="card" id="p-wait" hidden>
+        <div class="big" id="p-hello">Hi!</div>
+        <p style="text-align:center;margin:0">You are in the race. Wait for your teacher to press <b>Start</b>.</p>
+        <p class="muted" style="text-align:center;margin:0" id="p-wait-sub"></p>
+      </div>
+      <div class="card" id="p-game" hidden>
+        <div class="mini" id="p-mini"></div>
+        <span class="tag" id="p-tag"></span>
+        <div class="q" id="p-q"></div>
+        <div class="opts" id="p-opts"></div>
+        <div class="muted" style="text-align:center;min-height:1.4em;font-weight:700" id="p-fb"></div>
+      </div>
+      <div class="card" id="p-end" hidden>
+        <div class="big" id="p-endbig">Finished!</div>
+        <p style="text-align:center;margin:0" id="p-endtxt"></p>
+      </div>
+    </div>
+  </section>
+
+  <details class="card help">
+    <summary><b>How does it work?</b></summary>
+    <ul>
+      <li>The teacher opens this page and presses <b>create a race</b>. A code and a link appear.</li>
+      <li>Each student opens the link on her own computer or phone and chooses her name.</li>
+      <li>The teacher chooses the content and presses <b>Start</b>. Each correct answer moves the runner one step.</li>
+      <li>The first to reach the finish line wins. The teacher's screen shows every answer live.</li>
+      <li>The connection uses the free service ntfy.sh. Only first names and answers are sent.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuf=(arr,r=Math.random)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ================= CONTENT ================= */
+const CATS={
+  be:{name:"Verb to be",color:"#014A96"},
+  num:{name:"Numbers to 1,000",color:"#C8004A"},
+  spell:{name:"Spelling",color:"#1E88E5"},
+  act:{name:"play / go / do",color:"#B07F00"},
+};
+// to be: sentence with ___ ; first option is correct
+const BE=[
+ ["I ___ ten years old.",["am","is","are"],"I → am"],
+ ["My sisters ___ at school now.",["are","is","am"],"they → are"],
+ ["She ___ a teacher. She's a doctor.",["isn't","aren't","wasn't"],"she → isn't (present)"],
+ ["___ you happy today?",["Are","Is","Am"],"you → Are you…?"],
+ ["Yesterday it ___ very cold.",["was","were","is"],"yesterday · it → was"],
+ ["We ___ at the beach last summer.",["were","was","are"],"last summer · we → were"],
+ ["The cats ___ in the garden yesterday. They were in the house.",["weren't","wasn't","aren't"],"past · they → weren't"],
+ ["___ your dad at work yesterday?",["Was","Were","Is"],"yesterday · he → Was…?"],
+ ["Where ___ you last night?",["were","was","are"],"last night · you → were"],
+ ["I ___ at home yesterday. I was at school.",["wasn't","weren't","isn't"],"past · I → wasn't"],
+ ["My grandma ___ seventy years old.",["is","are","am"],"she → is"],
+ ["___ they from Peru? Yes, they are.",["Are","Is","Were"],"they → Are…?"],
+ ["Was Greta tired? No, she ___.",["wasn't","weren't","isn't"],"Was…? → No, she wasn't."],
+ ["Are you hungry? Yes, I ___.",["am","is","are"],"Are you…? → Yes, I am."],
+ ["The film ___ funny last night.",["was","were","is"],"last night · it → was"],
+ ["It ___ my birthday today!",["is","was","are"],"today · it → is"],
+ ["We ___ late for class yesterday. We were early!",["weren't","wasn't","aren't"],"past · we → weren't"],
+ ["___ Oli in the kitchen now?",["Is","Are","Was"],"now · she → Is…?"],
+ ["My brother and I ___ at the cinema on Saturday.",["were","was","are"],"past · we → were"],
+ ["Is it Monday today? No, it ___.",["isn't","aren't","wasn't"],"Is it…? → No, it isn't."],
+ ["The shops ___ open yesterday. They were closed.",["weren't","wasn't","aren't"],"past · they → weren't"],
+ ["You ___ my best friend!",["are","is","am"],"you → are"],
+ ["Were you at the party? Yes, I ___.",["was","were","am"],"Were you…? → Yes, I was."],
+ ["My parents ___ teachers. They are doctors.",["aren't","isn't","weren't"],"present · they → aren't"],
+ ["I ___ not ready yet!",["am","is","are"],"I → am"],
+ ["Where ___ Greta yesterday?",["was","were","is"],"yesterday · she → was"],
+];
+const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function words(n){
+  if(n===1000)return "one thousand";
+  if(n<20)return ONES[n];
+  if(n<100)return TENS[Math.floor(n/10)]+(n%10?"-"+ONES[n%10]:"");
+  const h=Math.floor(n/100),r=n%100;
+  return ONES[h]+" hundred"+(r?" and "+words(r):"");
+}
+function numQ(r){
+  const pick=r();
+  let n;
+  if(pick<.15) n=13+Math.floor(r()*7);                 // teens
+  else if(pick<.25) n=[100,200,500,1000,300,700][Math.floor(r()*6)];
+  else n=21+Math.floor(r()*979);
+  const d=new Set([n]);
+  const cands=[];
+  const s=String(n);
+  if(s.length===3) cands.push(+(s[0]+s[2]+s[1]),+(s[1]+s[0]+s[2]));
+  if(n>=13&&n<=19) cands.push((n-10)*10);
+  cands.push(n+10,n-10,n+100,n-100,n+1,n-1);
+  const opts=[n];
+  for(const c of shuf(cands,r)){ if(c>0&&c<=1000&&!d.has(c)&&opts.length<3){d.add(c);opts.push(c)} }
+  if(r()<.5) return {cat:"num",q:`<span style="font-size:.85em">${words(n)}</span>`,opts:opts.map(String),hint:`${words(n)} = ${n}`,ask:"Which number is it?"};
+  return {cat:"num",q:`<span style="font-size:1.6em;font-family:var(--display);color:var(--navy)">${n}</span>`,opts:opts.map(words),hint:`${n} = ${words(n)}`,ask:"How do you write it?"};
+}
+// spelling: [prompt html, correct, wrong1, wrong2]
+const SPELL=[
+ // family
+ ["Your mum's mum 👵","grandmother","granmother","grandmather"],
+ ["Your dad's dad 👴","grandfather","granfather","grandfathr"],
+ ["Your mum's sister","aunt","aunte","ante"],
+ ["Your dad's brother","uncle","uncel","unkle"],
+ ["Your aunt's son or daughter","cousin","cousen","cosin"],
+ ["Your mum and dad","parents","parentes","perents"],
+ ["A boy in your family: your mum's son 👦","brother","brather","brothre"],
+ ["A girl in your family: your mum's daughter 👧","sister","sistar","sistr"],
+ ["Your parents' girl","daughter","dauther","doughter"],
+ ["A very young child 👶","baby","babey","bebi"],
+ // animals
+ ["🐘","elephant","elefant","elephent"],["🦒","giraffe","girafe","jiraffe"],["🐒","monkey","monky","mounkey"],
+ ["🐇","rabbit","rabit","rabbitt"],["🐴","horse","hourse","hors"],["🐯","tiger","tigre","taiger"],
+ ["🐭","mouse","mause","mous"],["🐑","sheep","shep","sheap"],["🦋","butterfly","buterfly","butterflie"],
+ ["🐧","penguin","pinguin","penguen"],["🐬","dolphin","dolfin","dolphen"],["🐊","crocodile","cocodrile","crocodail"],
+ // house objects
+ ["🪑","chair","chare","chiar"],["🛋️ (to sit on)","sofa","sopha","soffa"],["🛏️","bed","bedd","bet"],
+ ["🕰️","clock","clok","clockk"],["🪞","mirror","miror","mirrow"],["🧊 (it keeps food cold)","fridge","frige","fridje"],
+ ["📺","television","televition","telivision"],["🚿","shower","shawer","showr"],["👕 (you keep clothes in it)","wardrobe","wardrob","wordrobe"],
+ ["🍽️ (you keep plates in it)","cupboard","cubboard","cupbord"],
+ // rooms
+ ["🍳 (room)","kitchen","kichen","kitchin"],["🛏️ (room)","bedroom","bedrom","bedrum"],["🛁 (room)","bathroom","bathrom","bahtroom"],
+ ["🛋️ (room)","living room","leaving room","livin room"],["🍽️ (room)","dining room","dinning room","dining rom"],
+ ["🌻 (outside the house)","garden","gardin","gaden"],["🚗 (room for the car)","garage","garaje","garadge"],
+];
+const COLOURS=[["#FFD400","yellow","yelow","yellou"],["#7B2FBE","purple","purpel","porple"],["#FF8A00","orange","orenge","oranje"],
+ ["#7A4A1F","brown","braun","broun"],["#1FA34A","green","grean","gren"],["#FFFFFF","white","wite","whait"],["#111111","black","blak","bleck"],
+ ["#8C8C8C","grey","grai","grei"],["#FF6FB0","pink","pinc","pinck"],["#1E5BD8","blue","blu","bleu"]];
+// activities: [phrase after gap, emoji, verb]
+const ACT=[
+ ["the piano","🎹","play"],["the guitar","🎸","play"],["football","⚽","play"],["tennis","🎾","play"],["basketball","🏀","play"],
+ ["video games","🎮","play"],["chess","♟️","play"],["volleyball","🏐","play"],
+ ["swimming","🏊","go"],["to the gym","🏋️","go"],["skating","⛸️","go"],["cycling","🚴","go"],["running","🏃","go"],
+ ["dancing","💃","go"],["shopping","🛍️","go"],["horse riding","🏇","go"],
+ ["aerial silks (tela)","🎪","do"],["yoga","🧘","do"],["gymnastics","🤸","do"],["karate","🥋","do"],["homework","📚","do"],
+ ["singing","🎤","do"],["ballet","🩰","do"],["judo","🥋","do"],
+];
+const ACT_HINT={play:"play + instruments and ball games",go:"go + -ing activities and places",do:"do + classes, sports without a ball, homework"};
+
+function makeQ(cat,r){
+  if(cat==="be"){const b=BE[Math.floor(r()*BE.length)];return {cat,q:"<span>"+b[0].replace("___",'<span class="gap">&nbsp;</span>')+"</span>",opts:b[1].slice(),hint:b[2],ask:"Choose am / is / are · was / were"}}
+  if(cat==="num") return numQ(r);
+  if(cat==="spell"){
+    if(r()<.22){const c=COLOURS[Math.floor(r()*COLOURS.length)];return {cat,q:`<span class="sw" style="background:${c[0]}"></span>`,opts:[c[1],c[2],c[3]],hint:`It's ${c[1]}`,ask:"Which colour? Choose the right spelling."}}
+    const s=SPELL[Math.floor(r()*SPELL.length)];
+    const pic=/^\P{L}/u.test(s[0]);
+    return {cat,q:pic?`<span class="pic">${esc(s[0].split(" ")[0])}</span><span style="font-size:.7em">${esc(s[0].split(" ").slice(1).join(" "))}</span>`:esc(s[0]),opts:[s[1],s[2],s[3]],hint:`${s[1]}`,ask:"Choose the right spelling."};
+  }
+  const a=ACT[Math.floor(r()*ACT.length)], subj=["I","We","They","You"][Math.floor(r()*4)];
+  return {cat,q:`<span class="pic">${a[1]}</span><span>${subj} <span class="gap">&nbsp;</span> ${esc(a[0])}.</span>`,opts:[a[2],...["play","go","do"].filter(v=>v!==a[2])],hint:`${a[2]} ${a[0]} · ${ACT_HINT[a[2]]}`,ask:"play, go or do?"};
+}
+function makeSet(cats,seed,n){
+  const r=mulberry(seed), out=[], seen=new Set();
+  let order=[];
+  while(out.length<n){
+    if(!order.length) order=shuf(cats,r);
+    const c=order.pop();
+    let q,tries=0;
+    do{ q=makeQ(c,r); tries++ }while(seen.has(q.q+q.opts[0])&&tries<8);
+    seen.add(q.q+q.opts[0]);
+    q.order=shuf([0,1,2],r); out.push(q);
+  }
+  return out;
+}
+
+/* ================= CONNECTION ================= */
+function Bus(room,onMsg){
+  const me=uid(), seen=new Set(), topic="digaloeningles-race-"+room.toLowerCase();
+  let bc=null; try{bc=new BroadcastChannel("race-"+room);bc.onmessage=e=>take(e.data)}catch(e){}
+  function take(m){ if(!m||!m.mid||seen.has(m.mid)) return; seen.add(m.mid); if(m.from===me) return; onMsg(m); }
+  let es=null;
+  function connect(){
+    try{
+      es=new EventSource("https://ntfy.sh/"+topic+"/sse");
+      es.onopen=()=>net(true);
+      es.onmessage=e=>{try{const d=JSON.parse(e.data); if(d.event==="message"||d.message){take(JSON.parse(d.message))}}catch(err){}};
+      es.onerror=()=>net(false);
+    }catch(e){net(false)}
+  }
+  connect();
+  return {
+    id:me,
+    send(m){ m.mid=uid(); m.from=me; seen.add(m.mid);
+      try{bc&&bc.postMessage(m)}catch(e){}
+      fetch("https://ntfy.sh/"+topic,{method:"POST",body:JSON.stringify(m)}).catch(()=>net(false));
+    }
+  };
+}
+function net(on){const s=$("net");s.textContent=on?"● connected":"● reconnecting…";s.className="status "+(on?"on":"off")}
+
+/* ================= ROUTER ================= */
+const params=new URLSearchParams(location.search);
+const ROOM=(params.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+const AS=params.get("as");
+const show=id=>["v-home","v-teacher","v-player"].forEach(v=>$(v).hidden=v!==id);
+$("mk").onclick=()=>{const c=Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[rnd(32)]).join("");location.search="?room="+c+"&as=teacher"};
+$("joinbtn").onclick=()=>{const c=$("joincode").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c)location.search="?room="+c};
+$("joincode").onkeydown=e=>{if(e.key==="Enter")$("joinbtn").click()};
+
+const COLORS=["#FD1762","#1E88E5","#FFC001","#014A96","#14874a","#7B2FBE"];
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+
+/* ================= TEACHER ================= */
+function teacher(){
+  show("v-teacher");
+  const link=location.origin+location.pathname+"?room="+ROOM;
+  $("t-code").textContent=ROOM;$("t-link").textContent=link;
+  $("t-copy").onclick=()=>{navigator.clipboard.writeText(link).then(()=>{$("t-copy").textContent="Copied ✓"},()=>{const r=document.createRange();r.selectNodeContents($("t-link"));getSelection().removeAllRanges();getSelection().addRange(r)})};
+  const players={}; // id -> {name,color,score,wrong,done,ms,last}
+  let race=null, tick=0;
+  let cats=["be","num","spell","act"], goal=15;
+  $("t-cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="true">${v.name}</button>`).join("");
+  $("t-cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const on=b.getAttribute("aria-pressed")!=="true"; if(!on&&cats.length===1) return;
+    b.setAttribute("aria-pressed",on); cats=Object.keys(CATS).filter(k=>$("t-cats").querySelector(`[data-c="${k}"]`).getAttribute("aria-pressed")==="true");
+  });
+  $("t-goal").innerHTML=[10,15,20,25].map(g=>`<button class="chip" data-g="${g}" aria-pressed="${g===goal}">${g} steps</button>`).join("");
+  $("t-goal").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{goal=+b.dataset.g;$("t-goal").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+
+  const bus=Bus(ROOM,m=>{
+    if(m.t==="join"){
+      if(!players[m.from]) players[m.from]={name:m.name,color:COLORS[Object.keys(players).length%COLORS.length],score:0,wrong:0,done:false,ms:0,miss:[]};
+      else players[m.from].name=m.name;
+      lobby(); if(race) bus.send({t:"start",...race,sent:Date.now()});
+      bus.send({t:"roster",players:roster()});
+    }
+    if(m.t==="prog"&&players[m.from]&&race&&m.rid===race.rid){
+      const p=players[m.from]; p.score=m.score; p.wrong=m.wrong;
+      if(!m.ok) p.miss.push(m.qtext);
+      feed(p,m); if(m.score>=race.goal&&!p.done){p.done=true;p.ms=Date.now()-race.at;finishCheck()}
+      drawTrack(); bus.send({t:"roster",players:roster()});
+    }
+  });
+  const roster=()=>Object.values(players).map(p=>({name:p.name,color:p.color,score:p.score}));
+  function lobby(){
+    const list=Object.values(players);
+    $("t-players").innerHTML=list.length?list.map(p=>`<span class="chip" style="border-color:${p.color};color:${p.color}">● ${esc(p.name)} is here</span>`).join(""):`<span class="muted">No players yet</span>`;
+    $("t-start").disabled=!list.length; $("t-hint").textContent=list.length?`${list.length} player(s) ready`:"Waiting for players…";
+  }
+  lobby();
+  function drawTrack(){
+    const ticks=Array.from({length:race.goal},()=>"<span></span>").join("");
+    $("t-track").innerHTML=Object.values(players).map(p=>{
+      const acc=p.score+p.wrong?Math.round(100*p.score/(p.score+p.wrong)):100;
+      return `<div class="lane"><div class="lname"><span style="color:${p.color}">●</span>${esc(p.name)}</div>
+      <div class="road"><div class="ticks">${ticks}</div><div class="fin"></div>
+      <div class="runner" style="left:calc(${Math.min(1,p.score/race.goal)*100}% * .92 + 34px);background:${p.color}">${esc(p.name[0]||"?")}</div></div>
+      <div class="stats"><span><b>${p.score}</b> / ${race.goal} ✔</span><span>${p.wrong} ✖ · ${acc}%</span>${p.done?`<span style="color:var(--ok)">🏁 ${fmt(p.ms)}</span>`:""}</div></div>`}).join("");
+  }
+  function feed(p,m){
+    const d=document.createElement("div"); d.className=m.ok?"ok":"bad";
+    d.innerHTML=`<b style="color:${p.color}">${esc(p.name)}</b> ${m.ok?"✔":"✖"} <span class="muted">${esc(CATS[m.cat]?.name||"")}</span> · ${esc(m.qtext)} → <b>${esc(m.ans)}</b>${m.ok?"":` <span class="muted">(right: ${esc(m.right)})</span>`}`;
+    $("t-feed").prepend(d);
+  }
+  function finishCheck(){
+    const done=Object.values(players).filter(p=>p.done).sort((a,b)=>a.ms-b.ms);
+    const w=done[0];
+    $("t-win").hidden=false;
+    $("t-win").innerHTML=`<div class="banner"><h2>🏆 ${esc(w.name)} wins!</h2><p style="margin:6px 0 0">${done.map((p,i)=>`${i+1}. ${esc(p.name)} · ${fmt(p.ms)} · ${p.wrong} mistakes`).join("<br>")}</p>
+      ${Object.values(players).some(p=>p.miss.length)?`<p class="muted" style="margin:10px 0 0">To review together: ${Object.values(players).map(p=>p.miss.length?`<b>${esc(p.name)}</b>: ${p.miss.slice(-5).map(esc).join(" · ")}`:"").filter(Boolean).join("<br>")}</p>`:""}</div>`;
+    if(done.length===Object.keys(players).length){clearInterval(tick)}
+  }
+  $("t-start").onclick=()=>{
+    Object.values(players).forEach(p=>Object.assign(p,{score:0,wrong:0,done:false,ms:0,miss:[]}));
+    race={rid:uid(),seed:rnd(1e9),cats,goal,at:Date.now()+3500};
+    bus.send({t:"start",...race,sent:Date.now()});
+    $("t-setup").hidden=true;$("t-race").hidden=false;$("t-win").hidden=true;$("t-feed").innerHTML="";
+    $("t-title").textContent=`The race · ${goal} steps`;
+    drawTrack(); clearInterval(tick);
+    tick=setInterval(()=>{const ms=Date.now()-race.at;$("t-timer").textContent=ms<0?`Ready… ${Math.ceil(-ms/1000)}`:fmt(ms)},200);
+  };
+  $("t-again").onclick=()=>{clearInterval(tick);race=null;bus.send({t:"lobby"});$("t-setup").hidden=false;$("t-race").hidden=true;lobby()};
+}
+
+/* ================= PLAYER ================= */
+function player(){
+  show("v-player");
+  let name=null, bus=null, race=null, qs=[], qi=0, score=0, wrong=0, lock=false, others=[];
+  const join=n=>{name=n.trim().slice(0,14)||"Player";$("p-name").hidden=true;$("p-wait").hidden=false;$("p-hello").textContent=`Hi, ${name}!`;
+    $("p-wait-sub").textContent=`Race code: ${ROOM}`;
+    bus=Bus(ROOM,onMsg); const hello=()=>bus.send({t:"join",name}); hello(); setTimeout(hello,1500); setTimeout(hello,5000);};
+  document.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>join(b.dataset.name));
+  $("p-otherbtn").onclick=()=>{if($("p-other").value.trim())join($("p-other").value)};
+  function onMsg(m){
+    if(m.t==="start"&&(!race||race.rid!==m.rid)){
+      race=Object.assign({},m,{at:Date.now()+((m.at-(m.sent||m.at)))}); qs=makeSet(m.cats,m.seed,m.goal*4); qi=0; score=0; wrong=0;
+      $("p-wait").hidden=true;$("p-end").hidden=true;$("p-game").hidden=false;
+      countdown();
+    }
+    if(m.t==="roster"){others=m.players;mini()}
+    if(m.t==="lobby"){race=null;$("p-game").hidden=true;$("p-end").hidden=true;$("p-wait").hidden=false}
+  }
+  function countdown(){
+    lock=true; const tickc=()=>{const s=Math.ceil((race.at-Date.now())/1000);
+      if(s>0){$("p-q").innerHTML=`<span class="big">${s}</span>`;$("p-opts").innerHTML="";$("p-tag").hidden=true;$("p-fb").textContent="Get ready!";setTimeout(tickc,250)}
+      else{lock=false;ask()}};
+    tickc();
+  }
+  function mini(){
+    if(!race) return;
+    const list=others.length?others:[{name,color:"#FD1762",score}];
+    $("p-mini").innerHTML=list.map(p=>`<div class="row" style="gap:8px;flex-wrap:nowrap"><b style="width:70px;color:${p.color}">${esc(p.name)}</b><div class="bar" style="flex:1"><i style="width:${Math.min(100,100*(p.name===name?score:p.score)/race.goal)}%;background:${p.color}"></i></div><b>${p.name===name?score:p.score}</b></div>`).join("");
+  }
+  function ask(){
+    if(qi>=qs.length){qs=qs.concat(makeSet(race.cats,race.seed+qi,race.goal*2))}
+    const q=qs[qi]; mini();
+    $("p-tag").hidden=false;$("p-tag").textContent=CATS[q.cat].name;$("p-tag").style.background=CATS[q.cat].color;
+    $("p-q").innerHTML=q.q; $("p-fb").textContent=q.ask;
+    $("p-opts").innerHTML=q.order.map(i=>`<button class="opt" data-i="${i}">${esc(q.opts[i])}</button>`).join("");
+    $("p-opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(q,b));
+  }
+  function answer(q,b){
+    if(lock) return; lock=true;
+    const ok=b.dataset.i==="0";
+    const tmp=document.createElement("div");tmp.innerHTML=q.q.replace(/<span class="gap">&nbsp;<\/span>/g,"___");const plain=tmp.textContent.replace(/\s+/g," ").trim()||q.opts[0];
+    if(ok){score++;b.classList.add("right");$("p-fb").textContent="Correct! ⭐"}
+    else{wrong++;b.classList.add("wrong");$("p-opts").querySelector('[data-i="0"]').classList.add("right");$("p-fb").textContent="💡 "+q.hint}
+    bus.send({t:"prog",rid:race.rid,score,wrong,ok,cat:q.cat,qtext:plain.slice(0,90),ans:q.opts[+b.dataset.i],right:q.opts[0]});
+    mini();
+    if(score>=race.goal){setTimeout(()=>{$("p-game").hidden=true;$("p-end").hidden=false;$("p-endbig").textContent="🏁 Finished!";
+      $("p-endtxt").innerHTML=`${score} correct · ${wrong} mistakes · ${fmt(Date.now()-race.at)}<br>Look at your teacher's screen!`},700);return}
+    setTimeout(()=>{qi++;lock=false;ask()},ok?650:1700);
+  }
+}
+
+if(ROOM&&AS==="teacher") teacher();
+else if(ROOM) player();
+else show("v-home");
+</script>
+</body>
+</html>
