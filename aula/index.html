@@ -133,6 +133,18 @@ input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 14px;border
 @keyframes sip{50%{transform:translate(-50%,-50%) scale(.6)}}
 .hint{margin:14px 2px 0;font-weight:700}
 </style>
+<style>
+.fruit{animation:grow .7s backwards}
+@keyframes grow{from{transform:scale(.2);opacity:0}}
+.fact{margin:12px 0 0;background:#fff7dc;border-radius:20px;padding:14px 16px;font-size:15px}
+.fact b{display:block;font-size:17px;color:var(--navy)}
+.huerta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#7a5230;border-radius:24px;padding:12px}
+.plot{background:#9b6b40;border:0;border-radius:18px;padding:10px 6px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px}
+.plot svg{width:56px;height:56px}
+.plot strong{font-size:15px;line-height:1.1}
+.plot small{font-size:12px;opacity:.9}
+.plot.lock{background:#8a6039;opacity:.85}
+</style>
 <main id="app"></main>
 </div>
 <div class="pop" id="pop" aria-hidden="true"></div>
@@ -182,6 +194,30 @@ const isDone=id=>id==='err'?errDone():S.done.includes(id);
 function bell(c,lock,done){
  return `<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 80 C 30 60 34 40 26 22" fill="none" stroke="#2f8a57" stroke-width="4" stroke-linecap="round"></path><path d="M30 58 C 40 52 46 56 50 50 C 42 46 36 50 30 58Z" fill="#3cc47a"></path>${lock?`<path d="M26 22 C 20 24 18 34 22 40 C 26 44 32 40 32 32 C 32 26 30 22 26 22Z" fill="${c}"></path>`:`<path d="M26 20 C 12 22 8 38 6 48 C 10 46 12 50 16 47 C 19 51 23 48 26 51 C 29 48 33 51 36 47 C 40 50 43 46 46 48 C 44 38 40 22 26 20Z" fill="${c}" stroke="#17306b" stroke-width="2"></path><path d="M26 51 L 26 58" stroke="#17306b" stroke-width="2.5" stroke-linecap="round"></path>${done?'<circle cx="46" cy="16" r="10" fill="#3cc47a"></circle><path d="M41 16 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>':''}`}</svg>`;
 }
+
+const FRUIT={
+ pumpkin:'<ellipse cx="30" cy="36" rx="22" ry="17" fill="#f08a24"/><ellipse cx="30" cy="36" rx="11" ry="17" fill="#f5a03e"/><path d="M30 20 q-1 -8 5 -10" stroke="#2f8a57" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ tomato:'<circle cx="30" cy="36" r="18" fill="#e0402f"/><path d="M30 19 l4 6 l7 -2 l-4 6 l5 4 l-8 0 l-4 6 l-4 -6 l-8 0 l5 -4 l-4 -6 l7 2z" fill="#2f8a57"/>',
+ corn:'<ellipse cx="30" cy="30" rx="11" ry="22" fill="#f6c22e"/><path d="M18 52 C 14 36 16 22 26 12 C 24 28 26 40 30 52Z M42 52 C 46 36 44 22 34 12 C 36 28 34 40 30 52Z" fill="#3cc47a"/>',
+ carrot:'<path d="M22 22 L38 22 L31 56 Z" fill="#f08a24"/><path d="M30 22 C 26 12 20 10 18 6 M30 22 C 30 12 30 8 30 4 M30 22 C 34 12 40 10 42 6" stroke="#2f8a57" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ strawberry:'<path d="M30 54 C 12 40 12 22 22 20 C 26 19 28 22 30 22 C 32 22 34 19 38 20 C 48 22 48 40 30 54Z" fill="#e8336d"/><path d="M22 20 l8 -6 l8 6 l-8 3z" fill="#2f8a57"/><circle cx="25" cy="32" r="1.6" fill="#fff3a6"/><circle cx="35" cy="32" r="1.6" fill="#fff3a6"/><circle cx="30" cy="40" r="1.6" fill="#fff3a6"/>',
+ pepper:'<path d="M20 24 C 14 40 22 54 30 54 C 38 54 46 40 40 24 C 36 20 24 20 20 24Z" fill="#e0402f"/><path d="M30 22 q0 -8 6 -10" stroke="#2f8a57" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ seed:'<path d="M10 50 Q30 30 50 50Z" fill="#5c3b1e"/><path d="M30 40 C 30 30 26 26 22 24 M30 36 C 32 30 36 28 40 28" stroke="#3cc47a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+};
+const fsvg=k=>'<svg viewBox="0 0 60 60" aria-hidden="true">'+FRUIT[k]+'</svg>';
+function presText(){const v=S.pres,job=v.pJob?(/^(a|an) /i.test(v.pJob)?v.pJob:'a '+v.pJob):'';return ['Hi! My name is '+(v.pName||'___')+'.',v.pAge?'I am '+v.pAge+' years old.':'',job?'I am '+job+'.':'','I am from '+(v.pCity||'___')+'.',(v.pHob||'I play tennis')+' '+(v.pFreq||'every day')+'.','Nice to meet you!'].filter(Boolean).join(' ')}
+const PLOTS=[
+ {id:'err',f:'pumpkin',en:'Pumpkin',es:'Calabaza',res:()=>['Recurso: los 5 errores','Tu tarjeta para repasar. Leela en voz alta:',ERR.map(e=>e.o[e.c]+' (no: '+e.w+')')]},
+ {id:'pres',f:'tomato',en:'Tomato',es:'Tomate',res:()=>['Recurso: tu presentación','Practicala en voz alta y mandame el audio:',[presText()]]},
+ {lock:'walk',f:'corn',en:'Corn',es:'Choclo'},
+ {lock:'walk',f:'carrot',en:'Carrot',es:'Zanahoria'},
+ {lock:'run',f:'strawberry',en:'Strawberry',es:'Frutilla'},
+ {lock:'run',f:'pepper',en:'Pepper',es:'Morrón'}
+];
+function openSheet(t,p,items,btn,href){document.getElementById('shT').textContent=t;document.getElementById('shP').textContent=p;document.getElementById('shL').innerHTML=items.map(x=>'<li>'+esc(x)+'</li>').join('');const b=document.getElementById('shBtn');b.textContent=btn;b.href=href;document.getElementById('sheet').classList.add('show');document.getElementById('shClose').focus()}
+function huerta(){
+ return `<p class="lvl">Mi huerta</p><p style="margin:2px 0 10px;font-size:15px">Cada flor que tu colibrí poliniza da un fruto. Tocá tus cosechas para repasar.</p><div class="huerta">${PLOTS.map((p,k)=>{const ok=!p.lock&&isDone(p.id);return `<button class="plot${ok?'':' lock'}" ${ok?`data-res="${k}"`:(p.lock?`data-lock="${p.lock}"`:`data-go="${p.id}"`)} aria-label="${p.en}, ${ok?'cosechado':'por cosechar'}">${fsvg(ok?p.f:'seed')}<strong>${p.en}</strong><small>${ok?p.es+' · recurso':(p.lock?(p.lock==='walk'?'Semilla · Walk':'Semilla · Run'):'Semilla · gratis')}</small></button>`}).join('')}</div>`;
+}
 let birdAt=null;
 function garden(){
  const target=FL.findIndex(f=>!f.lock&&!isDone(f.id));
@@ -191,14 +227,16 @@ function garden(){
  setTimeout(()=>{const b=document.getElementById('bird');if(b)b.style.cssText=pos(t)},60);
  return `<div class="garden"><svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 C 20 50 40 58 60 50 C 75 44 88 46 100 40 L100 100 L0 100Z" fill="#bfe6a8"></path><path d="M0 76 C 25 68 50 78 75 70 C 88 66 95 68 100 66 L100 100 L0 100Z" fill="#8fd17a"></path><path d="M20 84 C 32 76 38 64 46 60 C 56 66 62 76 70 80 C 78 70 82 58 86 50" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="1.5 3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
  <h1>First step: <span>¡vos podés!</span></h1>
- ${FL.map(f=>`<button class="fl${f.lock?' lock':''}${!f.lock&&isDone(f.id)?' done':''}" style="left:${f.x}%;top:${f.y}%" ${f.lock?`data-lock="${f.lock}"`:`data-go="${f.go}"`} aria-label="${f.lab}${f.lock?', bloqueada':''}">${bell(f.c,f.lock,!f.lock&&isDone(f.id))}<span>${f.lab}</span></button>`).join('')}
+ ${FL.map(f=>`<button class="fl${f.lock?' lock':''}${!f.lock&&isDone(f.id)?' done':''}" style="left:${f.x}%;top:${f.y}%" ${f.lock?`data-lock="${f.lock}"`:`data-go="${f.go}"`} aria-label="${f.lab}${f.lock?', bloqueada':''}">${!f.lock&&isDone(f.id)?`<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 80 C 30 64 31 56 30 50" fill="none" stroke="#2f8a57" stroke-width="4" stroke-linecap="round"></path><g class="fruit" style="transform-origin:30px 36px">${FRUIT[f.id==='err'?'pumpkin':'tomato']}</g></svg>`:bell(f.c,f.lock,false)}<span>${f.lab}</span></button>`).join('')}
  ${target>=0?`<i class="nectar" style="left:calc(${FL[t].x}% - 4px);top:calc(${FL[t].y}% - 46px)"></i>`:''}
  <div class="bird" id="bird" style="${pos(from)}"><img src="colibri.png" alt="Tu colibrí"></div></div>`;
 }
 function home(){
  const e=ERR.filter((_,k)=>S.done.includes('e'+k)).length,p=S.done.includes('pres'),all=errDone()&&p;
  app.innerHTML=`${garden()}
- <p class="hint">${all?'¡Tu colibrí ya se alimentó de las dos flores! First step done.':'Tocá una flor: cada desafío logrado alimenta a tu colibrí y carga tu batería.'}</p>
+ <p class="hint">${all?'¡Tu colibrí polinizó las dos flores y ya cosechaste tus primeros frutos! First step done.':'Tocá una flor: cada desafío logrado alimenta a tu colibrí, poliniza la flor y carga tu batería.'}</p>
+ <div class="fact"><b>Nature fact: Hummingbirds pollinate flowers. Flowers grow into fruits.</b>Los colibríes polinizan las flores, y las flores se convierten en frutos. Igual que vos: cada paso da su fruto.</div>
+ ${huerta()}
  <div class="map">
  <p class="lvl">Etapa 1 · Crawl · Gratis</p>
  <button class="step${errDone()?' done':''}" data-go="err"><span class="ico" style="background:${errDone()?'#3cc47a':'var(--pink)'}">${errDone()?'✓':'1'}</span><span><strong>Desafío 1 · 5 errores</strong><small>${errDone()?'¡Logrado! Well done.':e+' de 5 · Elegí la frase correcta'}</small></span></button>
@@ -274,7 +312,7 @@ function win(){
  <h2>First step done! <span>Congrats!</span></h2>
  <div class="big" aria-label="Batería llena">${Array.from({length:TOTAL},(_,k)=>`<i style="animation-delay:${k*.12}s"></i>`).join('')}</div>
  <p style="font-weight:800;font-size:20px;margin:20px 0 4px">Batería al 100%. ¡Vos podés!</p>
- <p style="margin:0 0 20px">Ya cargaste energía para el próximo paso: <b>Walk</b>. Tu primera clase es gratis.</p>
+ <p style="margin:0 0 20px">Tu colibrí ya polinizó tus primeras flores y cosechaste una calabaza y un tomate. Ahora siembra el próximo paso: <b>Walk</b>. Tu primera clase es gratis.</p>
  <a class="btn pk" style="width:100%" href="${WA}QUIERO">Next step: escribí QUIERO</a>
  <button class="btn ghost" style="width:100%;margin-top:10px" data-go="home" type="button">Volver al mapa</button></div>`;
 }
@@ -284,7 +322,8 @@ function go(s){S.screen=s;render()}
 
 app.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
- const l=e.target.closest('[data-lock]');if(l){const d=LOCK[l.dataset.lock];document.getElementById('shT').textContent=d[0];document.getElementById('shP').textContent=d[1];document.getElementById('shL').innerHTML=d[2].map(x=>'<li>'+esc(x)+'</li>').join('');document.getElementById('sheet').classList.add('show');document.getElementById('shClose').focus();return}
+ const l=e.target.closest('[data-lock]');if(l){const d=LOCK[l.dataset.lock];openSheet(d[0],d[1],d[2],'Escribí QUIERO para avanzar',WA+'QUIERO');return}
+ const r=e.target.closest('[data-res]');if(r){const d=PLOTS[+r.dataset.res].res();openSheet(d[0],d[1],d[2],'Mandame tu audio por WhatsApp',WA+encodeURIComponent('Hola Cecilia, te mando mi audio practicando: '+d[0]));return}
  const o=e.target.closest('.opt');if(o&&!o.disabled){answer(+o.dataset.j,o);return}
  if(e.target.closest('[data-nexterr]')){if(errDone()){go(S.done.includes('pres')?'win':'pres')}else{let k=S.i;do{k=(k+1)%ERR.length}while(S.done.includes('e'+k));S.i=k;render()}return}
  if(e.target.id==='presDone'){buildPres();const first=!S.done.includes('pres');charge('pres');if(first)pop('+1 energía');setTimeout(()=>go(errDone()?'win':'home'),first?900:0);return}
