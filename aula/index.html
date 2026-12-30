@@ -4,20 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aula Digaloeningles</title>
-<meta name="claude:search" content="Aula online de Digaloeningles para alumnos de inglés: camino en tres etapas, etapa gratis con los 5 errores comunes y un armador de presentación personal en inglés, y etapas de pago bloqueadas que se abren con un pack. Página luminosa en azul, amarillo y rosa, estilo cuaderno de clase.">
+<meta name="claude:search" content="Aula de inglés con forma de app y juego: un mapa de etapas Crawl, Walk y Run, desafíos para tocar con los 5 errores más comunes y un armador de presentación en inglés. Una batería de energía se carga con cada logro y aparecen mensajes como Well done y Congrats. Colores azul, amarillo y rosa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a33);--ink:light-dark(#17306b,#eef2fb);--soft:light-dark(#f2f6fd,#18264a);--blue:light-dark(#1d4f9c,#8fb4ff);--pink:light-dark(#d42760,#ff7aa5);--yel:#f6c22e;--line:light-dark(#d5e0f3,#2c3d66);--ok:light-dark(#1b7a45,#6fe0a2)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--blue:#1d4f9c;--navy:#17306b;--pink:#e8336d;--pinkd:#c8204f;--yel:#f6c22e;--soft:#eef3fb;--ok:#1b8a4c;--line:#d5e0f3}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--blue);color:var(--navy);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(32px,5vw,46px);color:var(--blue)}
-h3{font-size:24px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-section{padding:64px 0}
-.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -26,175 +20,284 @@ button{font:inherit;cursor:pointer}
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
-.logo{background:#fff;border-radius:14px;padding:4px 10px;display:flex}
-.logo img{height:40px;width:auto}
-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:15px;padding:10px 12px;border-radius:12px}
-nav a:hover{background:var(--soft)}
-@media(max-width:700px){header .wrap{flex-wrap:wrap;gap:4px;padding-block:8px}nav{width:100%}}
+.shell{max-width:520px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--line)}
+.bar img{height:38px;width:auto}
+.energy{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.batt{display:flex;align-items:center;gap:3px;padding:4px;border:3px solid var(--navy);border-radius:9px;position:relative}
+.batt::after{content:"";position:absolute;right:-8px;top:50%;width:5px;height:12px;margin-top:-6px;background:var(--navy);border-radius:0 3px 3px 0}
+.cell{width:12px;height:20px;border-radius:3px;background:var(--soft);transition:background .3s}
+.cell.on{background:var(--yel)}
+.batt.full .cell{background:#3cc47a}
+.bolt{width:20px;height:20px}
+main{flex:1;padding:20px 18px 40px}
 </style>
-<header><div class="wrap">
-<a class="logo" href="#inicio"><img src="logo.png" alt="Digaloeningles"></a>
-<nav aria-label="Secciones">
-<a href="#camino">Su camino</a><a href="#errores">5 errores</a><a href="#presentacion">Mi presentación</a><a href="#etapas">Etapas</a>
-</nav>
-</div></header>
+<div class="shell">
+<header class="bar">
+<img src="logo.png" alt="Digaloeningles">
+<div class="energy" aria-live="polite"><svg class="bolt" viewBox="0 0 24 24" fill="#f6c22e" stroke="#17306b" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg><div class="batt" id="batt" role="img" aria-label="Energía"></div><span id="pct">0%</span></div>
+</header>
 
 <style>
-#inicio{background:var(--blue);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
-:root[data-theme=dark] #inicio{background:#163b7a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #inicio{background:#163b7a}}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(44px,7vw,76px)}
-.hero h1 span{color:var(--yel)}
-.hero p{font-size:19px;max-width:30em;opacity:.95}
-.tag{display:inline-block;background:#e8336d;color:#fff;font-weight:800;border-radius:30px;padding:4px 16px;margin-bottom:16px;font-size:15px}
-.week{background:#fff;color:#17306b;border-radius:28px;padding:22px;box-shadow:0 0 0 6px var(--yel)}
-.week h3{color:#1d4f9c;margin-bottom:12px}
-.day{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:2px dashed #d5e0f3}
-.day b{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:18px;color:#fff;font-family:'Baloo 2';font-size:15px;line-height:1;text-align:center}
-.day strong{display:block;font-size:18px}
-.day small{font-size:15px;color:#3b4f80}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hello{background:var(--blue);color:#fff;border-radius:28px;padding:22px;position:relative;overflow:hidden}
+.hello h1{font-size:40px}
+.hello h1 span{color:var(--yel)}
+.hello p{margin:8px 0 0}
+.map{margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;border:3px solid var(--line);background:#fff;border-radius:24px;padding:14px;color:var(--navy);min-height:88px}
+.step .ico{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2';font-weight:800;font-size:26px;color:#fff}
+.step strong{display:block;font-size:19px}
+.step small{display:block;font-size:15px;color:#3b4f80}
+.step.done{border-color:#3cc47a}
+.step.lock{background:var(--soft);border-style:dashed}
+.step.lock .ico{background:#9fb0cf}
+.lvl{font-family:'Baloo 2';font-weight:800;font-size:15px;color:var(--pinkd);margin:18px 0 -4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:30px;border:0;font-weight:800;font-size:18px;background:var(--yel);color:var(--navy);text-decoration:none}
+.btn.pk{background:var(--pink);color:#fff}
+.btn.bl{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;color:var(--blue);border:3px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.foot{margin-top:28px;font-size:14px;color:#3b4f80;text-align:center}
+.foot a{color:var(--blue);font-weight:800}
 </style>
-<section id="inicio"><div class="wrap hero">
-<div>
-<span class="tag">Etapa 1 · Gratis</span>
-<h1>First crawl, <span>then walk.</span></h1>
-<p>Empiece gratis: conozca los 5 errores que todos cometemos y arme su presentación en inglés. Cuando quiera más, siga con las etapas Walk y Run. Sin libro: aprendemos inglés en contexto, desde usted y lo que lo rodea.</p>
-<p><strong>Lic. Cecilia Rodriguez</strong> · Digaloeningles</p>
-</div>
-<div class="week" id="camino">
-<h3>Su camino en 3 etapas</h3>
-<div class="day"><b style="background:#2f8a57">Gratis</b><div><strong>1 · Crawl</strong><small>5 errores que todos cometemos y su presentación en inglés. Está acá abajo.</small></div></div>
-<div class="day"><b style="background:#1d4f9c">Pack</b><div><strong>2 · Walk</strong><small>Preguntas con do / does, rutina o ahora, am y have, y el test con puntaje.</small></div></div>
-<div class="day"><b style="background:#e8336d">Pack</b><div><strong>3 · Run</strong><small>Clases online y presenciales, videos, desafíos por WhatsApp y la experiencia del mes.</small></div></div>
-</div>
-</div></section>
 
 <style>
-.lead{max-width:44em;margin:10px 0 28px;font-size:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.card{background:var(--soft);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.n{font-family:'Baloo 2';font-weight:800;font-size:15px;color:var(--pink)}
-.bad,.good{display:flex;gap:10px;align-items:baseline;font-weight:800;font-size:19px}
-.bad{color:var(--pink);text-decoration:line-through;text-decoration-thickness:2px}
-.good{color:var(--ok)}
-.bad i,.good i{font-style:normal;text-decoration:none;display:inline-block;width:22px;flex:none}
-.card p{margin:0;font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.back{background:none;border:0;color:var(--blue);font-weight:800;min-height:44px;padding:0 6px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--yel)}
+.card{background:var(--soft);border-radius:28px;padding:22px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-weight:800;border-radius:30px;padding:3px 14px;font-size:14px}
+.wrong{margin:14px 0 4px;font-family:'Baloo 2';font-weight:800;font-size:30px;color:var(--pinkd);text-decoration:line-through;text-decoration-thickness:3px}
+.ask{margin:0 0 14px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{min-height:60px;border-radius:20px;border:3px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;font-size:20px;padding:10px 16px;text-align:left}
+.opt.yes{background:#3cc47a;border-color:#3cc47a;color:#fff}
+.opt.no{background:#fff;border-color:var(--pink);color:var(--pinkd);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;border-radius:20px;padding:16px;display:none}
+.fb.show{display:block}
+.fb.good{background:#e3f7ec}
+.fb.bad{background:#fde7ee}
+.fb b{font-family:'Baloo 2';font-size:28px;display:block;line-height:1.1}
+.fb.good b{color:var(--ok)}
+.fb.bad b{color:var(--pinkd)}
+.next{margin-top:16px;width:100%}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:var(--yel);color:var(--navy);font-family:'Baloo 2';font-weight:800;font-size:34px;padding:14px 28px;border-radius:30px;opacity:0;pointer-events:none;transition:all .35s;z-index:9;white-space:nowrap}
+.pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
-<section id="errores"><div class="wrap">
-<h2>Lección 1 · 5 errores que todos cometemos</h2>
-<p class="lead">Si los reconoce, ya está un paso adelante. Lea cada error, diga la versión correcta en voz alta y piense en un ejemplo suyo.</p>
-<div class="cards" id="errList"></div>
-</div></section>
 
 <style>
-.ex{margin-top:28px;background:var(--bg);border:3px solid var(--line);border-radius:24px;padding:22px}
-.ex h3{color:var(--pink);margin-bottom:6px}
-.q{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:2px dashed var(--line)}
-.q span{flex:1 1 260px;font-weight:700;font-size:18px}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opts button{min-height:44px;min-width:72px;padding:6px 16px;border-radius:14px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:800}
-.opts button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
-.opts button.no{background:var(--pink);border-color:var(--pink);color:#fff}
-.fb{width:100%;font-size:15px;min-height:1em}
-.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
-.rule div{border-radius:24px;padding:22px;background:var(--soft)}
-.rule strong{font-family:'Baloo 2';font-size:30px;color:var(--blue);display:block;line-height:1.1}
-.rule ul{margin:8px 0 0;padding-left:20px}
+form{display:grid;gap:12px;margin-top:14px}
+label{font-weight:800;font-size:15px;display:grid;gap:4px}
+input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 14px;border-radius:16px;border:3px solid var(--line);background:#fff;color:var(--navy)}
+.model{background:var(--blue);color:#fff;border-radius:24px;padding:18px;margin-top:14px}
+.model small{opacity:.85;font-weight:700}
+.model p{margin:6px 0 0;font-size:18px}
+.out{margin-top:14px;background:#fff;border:3px dashed var(--yel);border-radius:22px;padding:16px;font-size:19px;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row .btn{flex:1 1 200px}
+.msg{font-size:15px;margin:8px 0 0}
 </style>
-<section id="presentacion"><div class="wrap">
-<h2>Lección 5 · Mi presentación</h2>
-<p class="lead">Empiece por usted y lo que lo rodea. Tome mi presentación como ejemplo, complete sus datos y arme la suya. Después, léala en voz alta y mándeme el audio por WhatsApp.</p>
-<div class="pres">
-<div class="model"><small>Ejemplo · la presentación de Cecilia</small>
-<p>Hi! My name is Cecilia. I am an English teacher. I am from Río Tercero, Córdoba. I play tennis twice a week and I love riding my bike by the river. Nice to meet you!</p></div>
-<div>
-<form id="f">
-<label>Su nombre<input id="pName" autocomplete="given-name" placeholder="Luciana"></label>
-<label>Su edad<input id="pAge" inputmode="numeric" placeholder="45"></label>
-<label>Su ciudad<input id="pCity" placeholder="Río Tercero"></label>
-<label>Su trabajo (en inglés)<input id="pJob" placeholder="an accountant"></label>
-<label>Algo que hace seguido<select id="pHob"><option value="I play tennis">Juego al tenis</option><option value="I ride my bike">Ando en bici</option><option value="I go to the gym">Voy al gimnasio</option><option value="I cook">Cocino</option><option value="I read books">Leo libros</option><option value="I watch series">Miro series</option></select></label>
-<label>¿Cada cuánto?<select id="pFreq"><option value="every day">todos los días</option><option value="twice a week">dos veces por semana</option><option value="on weekends">los fines de semana</option><option value="once a week">una vez por semana</option></select></label>
-</form>
-</div>
-</div>
-<div class="out" id="pOut" aria-live="polite"></div>
-<div class="row"><button class="btn" id="copy" type="button">Copiar mi presentación</button><a class="btn pk" id="wa" href="https://wa.me/">Enviar por WhatsApp</a></div>
-<p id="copyMsg" style="font-size:15px;margin:8px 0 0"></p>
-</div></section>
 
 <style>
-footer{background:#17306b;color:#fff;padding:40px 0}
-footer a{color:var(--yel)}
+.win{text-align:center}
+.win h2{font-size:46px;color:var(--blue);margin-top:10px}
+.win h2 span{color:var(--pink)}
+.big{display:inline-flex;gap:6px;padding:8px;border:5px solid var(--navy);border-radius:16px;margin-top:18px;position:relative}
+.big::after{content:"";position:absolute;right:-14px;top:50%;width:9px;height:24px;margin-top:-12px;background:var(--navy);border-radius:0 5px 5px 0}
+.big i{width:26px;height:46px;border-radius:6px;background:#3cc47a;animation:fill .5s backwards}
+@keyframes fill{from{background:var(--soft)}}
+.sheet{position:fixed;inset:0;background:rgba(23,48,107,.55);display:none;align-items:flex-end;justify-content:center;z-index:8}
+.sheet.show{display:flex}
+.sheet div{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:24px 20px 28px}
+.sheet h3{font-size:30px;color:var(--blue)}
+.sheet ul{padding-left:20px;margin:10px 0 16px}
 </style>
-<style>
-#etapas{background:var(--soft)}
-.lock{position:relative;border-radius:28px;padding:26px;background:var(--bg);border:3px solid var(--line)}
-.lock h3{font-size:30px;color:var(--blue);display:flex;align-items:center;gap:10px}
-.lock h3 svg{flex:none}
-.lock ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.lock li{padding:10px 14px;border-radius:14px;background:var(--soft);font-weight:700;display:flex;gap:10px;align-items:center}
-.lock li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--pink)}
-.price{margin-top:14px;font-weight:800;color:var(--pink)}
-.cta{margin-top:32px;background:#1d4f9c;color:#fff;border-radius:28px;padding:28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
-.cta p{margin:0;font-family:'Baloo 2';font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1}
-</style>
-<section id="etapas"><div class="wrap">
-<h2>¿Quiere más? Siga con Walk y Run</h2>
-<p class="lead">Ya dio el primer paso. Las próximas etapas se abren con su pack: le mando el acceso al aula de alumnos por WhatsApp.</p>
-<div class="rule" style="gap:20px">
-<div class="lock"><h3><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>Etapa 2 · Walk</h3>
-<ul><li>Preguntas en presente: do / does</li><li>¿Rutina o ahora? Con ejercicios</li><li>Piense en contexto: am y have</li><li>Test de 8 preguntas con puntaje</li></ul>
-<p class="price">Incluida en todos los packs</p></div>
-<div class="lock"><h3><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>Etapa 3 · Run</h3>
-<ul><li>Clases online y presenciales de 50 minutos</li><li>Videos de cada lección</li><li>Desafíos semanales por WhatsApp</li><li>50% off en la experiencia del mes</li></ul>
-<p class="price">Con su pack de 8 clases o más</p></div>
-</div>
-<div class="cta"><p>Su primera clase es gratis.<br>¿Seguimos?</p><a class="btn" href="https://wa.me/5493571665120?text=QUIERO">Escriba QUIERO</a></div>
-</div></section>
 
-<footer><div class="wrap">
-<p style="font-family:'Baloo 2';font-size:28px;font-weight:800;margin:0">Dígalo en inglés. Desde la primera clase.</p>
-<p>Creatividad · Compromiso · Fluidez — Lic. Cecilia Rodriguez</p>
-<p>WhatsApp: <a href="https://wa.me/5493571665120">+54 9 3571 66-5120</a> · Instagram: <a href="https://www.instagram.com/ceciliarodriguez_75/">@ceciliarodriguez_75</a></p>
-</div></footer>
+<style>
+.garden{position:relative;height:400px;border-radius:28px;overflow:hidden;background:#dff1fb}
+.garden svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.garden h1{position:absolute;left:18px;top:14px;right:18px;font-size:30px;color:var(--navy);z-index:2}
+.garden h1 span{color:var(--pinkd)}
+.fl{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:2;min-width:64px;min-height:64px}
+.fl svg{width:58px;height:78px;transition:transform .4s}
+.fl.done svg{transform:scale(1.08)}
+.fl span{font-weight:800;font-size:13px;background:#fff;border-radius:12px;padding:2px 9px;white-space:nowrap;color:var(--navy);box-shadow:0 0 0 2px var(--line)}
+.fl.lock span{color:#6b7da3}
+.bird{position:absolute;width:60px;z-index:3;transition:left 1.4s ease-in-out,top 1.4s ease-in-out;pointer-events:none}
+.bird img{width:100%;display:block;animation:hover 1.2s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-7px)}}
+.nectar{position:absolute;z-index:3;width:14px;height:14px;border-radius:50%;background:var(--yel);box-shadow:0 0 0 4px rgba(246,194,46,.35);transform:translate(-50%,-50%);animation:sip 1.6s ease-in-out infinite}
+@keyframes sip{50%{transform:translate(-50%,-50%) scale(.6)}}
+.hint{margin:14px 2px 0;font-weight:700}
+</style>
+<main id="app"></main>
+</div>
+<div class="pop" id="pop" aria-hidden="true"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div><h3 id="shT"></h3><p id="shP" style="margin:6px 0 0"></p><ul id="shL"></ul><a class="btn pk" style="width:100%" id="shBtn" href="https://wa.me/5493571665120?text=QUIERO">Escribí QUIERO para avanzar</a><button class="btn ghost" style="width:100%;margin-top:10px" type="button" id="shClose">Seguir acá</button></div></div>
 
 <script>
 {
-const errs=[
- ['Mi edad','I have 50 years old.','I am 50 years old.','La edad va con el verbo to be (am), nunca con have.'],
- ['People','People is nice here.','People are nice here.','People es el plural de person: va con are.'],
- ['El orden de las palabras','What a day beautiful!','What a beautiful day!','El adjetivo va antes del sustantivo.'],
- ['El clima','There is sun.','It is sunny.','Para hablar del clima: it is + sunny, rainy, windy, cloudy.'],
- ['Falta algo','I am teacher.','I am a teacher.','Con profesiones en singular, siempre a o an: You are a student.']
+const WA='https://wa.me/5493571665120?text=';
+const ERR=[
+ {w:'I have 50 years old.',o:['I am 50 years old.','I have 50 years.'],c:0,t:'La edad va con am, nunca con have.'},
+ {w:'People is nice here.',o:['People be nice here.','People are nice here.'],c:1,t:'People es el plural de person: va con are.'},
+ {w:'What a day beautiful!',o:['What a beautiful day!','What beautiful a day!'],c:0,t:'El adjetivo va antes del sustantivo.'},
+ {w:'There is sun.',o:['There is sunny.','It is sunny.'],c:1,t:'Para el clima: it is sunny, rainy, windy, cloudy.'},
+ {w:'I am teacher.',o:['I am a teacher.','I am the teacher of.'],c:0,t:'Con tu profesión en singular, siempre a o an. You are a student.'}
 ];
-document.getElementById('errList').innerHTML=errs.map((e,i)=>`<div class="card"><span class="n">Number ${i+1} · ${e[0]}</span><div class="bad"><i>✗</i><span>${e[1]}</span></div><div class="good"><i>✓</i><span>${e[2]}</span></div><p>${e[3]}</p></div>`).join('');
+const TOTAL=ERR.length+1;
+const PRAISE=['Well done!','Congrats!','Great job!','¡Vos podés!','¡Bien ahí!'];
+const LOCK={
+ walk:['Etapa 2 · Walk','Para avanzar a Walk, sumate con tu pack. Vas a desbloquear:',['Preguntas con do y does','¿Rutina o ahora?','Pensá en contexto: am y have','Test con puntaje']],
+ run:['Etapa 3 · Run','Para seguir corriendo, sumate con tu pack. Vas a desbloquear:',['Clases online y presenciales de 50 minutos','Videos de cada lección','Desafíos semanales por WhatsApp','50% off en la experiencia del mes']]
+};
+let S={screen:'home',i:0,done:[],pres:{}};
+try{const s=JSON.parse(localStorage.getItem('dig-aula-v1'));if(s&&Array.isArray(s.done))S={...S,...s,screen:'home',i:0}}catch(e){}
+const save=()=>{try{localStorage.setItem('dig-aula-v1',JSON.stringify({done:S.done,pres:S.pres}))}catch(e){}};
+const app=document.getElementById('app'),batt=document.getElementById('batt'),pct=document.getElementById('pct');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const ids=['pName','pAge','pCity','pJob','pHob','pFreq'],$=i=>document.getElementById(i);
-const out=$('pOut'),wa=$('wa');
-function build(){
- const v=Object.fromEntries(ids.map(i=>[i,$(i).value.trim()]));
- const job=v.pJob?(/^(a|an) /i.test(v.pJob)?v.pJob:'a '+v.pJob):'';
+function energy(){
+ const n=S.done.length;
+ batt.innerHTML=Array.from({length:TOTAL},(_,k)=>`<i class="cell${k<n?' on':''}"></i>`).join('');
+ batt.classList.toggle('full',n>=TOTAL);
+ pct.textContent=Math.round(n/TOTAL*100)+'%';
+ batt.setAttribute('aria-label','Energía '+n+' de '+TOTAL);
+}
+function charge(id){if(!S.done.includes(id)){S.done.push(id);save();energy()}}
+function pop(t){const p=document.getElementById('pop');p.textContent=t;p.classList.add('show');setTimeout(()=>p.classList.remove('show'),1100)}
+const errDone=()=>ERR.every((_,k)=>S.done.includes('e'+k));
+
+
+const FL=[
+ {x:20,y:84,c:'#e8336d',lab:'1 · 5 errores',go:'err',id:'err'},
+ {x:46,y:60,c:'#f6c22e',lab:'2 · Mi presentación',go:'pres',id:'pres'},
+ {x:70,y:80,c:'#9fb0cf',lab:'Walk',lock:'walk'},
+ {x:86,y:50,c:'#9fb0cf',lab:'Run',lock:'run'}
+];
+const isDone=id=>id==='err'?errDone():S.done.includes(id);
+function bell(c,lock,done){
+ return `<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M30 80 C 30 60 34 40 26 22" fill="none" stroke="#2f8a57" stroke-width="4" stroke-linecap="round"></path><path d="M30 58 C 40 52 46 56 50 50 C 42 46 36 50 30 58Z" fill="#3cc47a"></path>${lock?`<path d="M26 22 C 20 24 18 34 22 40 C 26 44 32 40 32 32 C 32 26 30 22 26 22Z" fill="${c}"></path>`:`<path d="M26 20 C 12 22 8 38 6 48 C 10 46 12 50 16 47 C 19 51 23 48 26 51 C 29 48 33 51 36 47 C 40 50 43 46 46 48 C 44 38 40 22 26 20Z" fill="${c}" stroke="#17306b" stroke-width="2"></path><path d="M26 51 L 26 58" stroke="#17306b" stroke-width="2.5" stroke-linecap="round"></path>${done?'<circle cx="46" cy="16" r="10" fill="#3cc47a"></circle><path d="M41 16 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>':''}`}</svg>`;
+}
+let birdAt=null;
+function garden(){
+ const target=FL.findIndex(f=>!f.lock&&!isDone(f.id));
+ const t=target<0?1:target;
+ const from=birdAt===null?t:birdAt;birdAt=t;
+ const pos=k=>`left:calc(${FL[k].x}% + 12px);top:calc(${FL[k].y}% - 72px)`;
+ setTimeout(()=>{const b=document.getElementById('bird');if(b)b.style.cssText=pos(t)},60);
+ return `<div class="garden"><svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 C 20 50 40 58 60 50 C 75 44 88 46 100 40 L100 100 L0 100Z" fill="#bfe6a8"></path><path d="M0 76 C 25 68 50 78 75 70 C 88 66 95 68 100 66 L100 100 L0 100Z" fill="#8fd17a"></path><path d="M20 84 C 32 76 38 64 46 60 C 56 66 62 76 70 80 C 78 70 82 58 86 50" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="1.5 3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg>
+ <h1>First step: <span>¡vos podés!</span></h1>
+ ${FL.map(f=>`<button class="fl${f.lock?' lock':''}${!f.lock&&isDone(f.id)?' done':''}" style="left:${f.x}%;top:${f.y}%" ${f.lock?`data-lock="${f.lock}"`:`data-go="${f.go}"`} aria-label="${f.lab}${f.lock?', bloqueada':''}">${bell(f.c,f.lock,!f.lock&&isDone(f.id))}<span>${f.lab}</span></button>`).join('')}
+ ${target>=0?`<i class="nectar" style="left:calc(${FL[t].x}% - 4px);top:calc(${FL[t].y}% - 46px)"></i>`:''}
+ <div class="bird" id="bird" style="${pos(from)}"><img src="colibri.png" alt="Tu colibrí"></div></div>`;
+}
+function home(){
+ const e=ERR.filter((_,k)=>S.done.includes('e'+k)).length,p=S.done.includes('pres'),all=errDone()&&p;
+ app.innerHTML=`${garden()}
+ <p class="hint">${all?'¡Tu colibrí ya se alimentó de las dos flores! First step done.':'Tocá una flor: cada desafío logrado alimenta a tu colibrí y carga tu batería.'}</p>
+ <div class="map">
+ <p class="lvl">Etapa 1 · Crawl · Gratis</p>
+ <button class="step${errDone()?' done':''}" data-go="err"><span class="ico" style="background:${errDone()?'#3cc47a':'var(--pink)'}">${errDone()?'✓':'1'}</span><span><strong>Desafío 1 · 5 errores</strong><small>${errDone()?'¡Logrado! Well done.':e+' de 5 · Elegí la frase correcta'}</small></span></button>
+ <button class="step${p?' done':''}" data-go="pres"><span class="ico" style="background:${p?'#3cc47a':'var(--blue)'}">${p?'✓':'2'}</span><span><strong>Desafío 2 · Mi presentación</strong><small>${p?'¡Logrado! Congrats.':'Armá tu presentación en inglés'}</small></span></button>
+ ${all?`<button class="btn pk" data-go="win" style="width:100%">Ver mi logro</button>`:''}
+ <p class="lvl">Etapa 2 · Walk</p>
+ <button class="step lock" data-lock="walk"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span><span><strong>Do / does · Rutina o ahora · Am y have</strong><small>Se desbloquea con tu pack</small></span></button>
+ <p class="lvl">Etapa 3 · Run</p>
+ <button class="step lock" data-lock="run"><span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span><span><strong>Clases, videos y experiencias</strong><small>Se desbloquea con tu pack</small></span></button>
+ </div>
+ <p class="foot">Lic. Cecilia Rodriguez · Creatividad, compromiso, fluidez<br>WhatsApp <a href="https://wa.me/5493571665120">+54 9 3571 66-5120</a></p>`;
+}
+
+function err(){
+ if(S.i>=ERR.length)S.i=0;
+ const q=ERR[S.i];
+ app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Jardín</button><div class="dots">${ERR.map((_,k)=>`<i class="${S.done.includes('e'+k)?'on':''}"></i>`).join('')}</div></div>
+ <div class="card"><span class="tag">Error ${S.i+1} de 5</span>
+ <p class="wrong">${esc(q.w)}</p><p class="ask">¿Cómo se dice bien? Tocá la correcta.</p>
+ <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div>
+ <div class="fb" id="fb"></div></div>`;
+}
+function answer(j,b){
+ const q=ERR[S.i],fb=document.getElementById('fb');
+ if(j===q.c){
+  app.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  b.classList.add('yes');
+  const first=!S.done.includes('e'+S.i);charge('e'+S.i);
+  const word=PRAISE[S.i%PRAISE.length];if(first)pop('+1 energía');
+  const last=errDone();
+  fb.className='fb good show';
+  fb.innerHTML=`<b>${word}</b>${esc(q.t)}<button class="btn bl next" data-nexterr="1">${last?'First step done! Seguir':'Next step ›'}</button>`;
+ }else{
+  b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+  fb.className='fb bad show';fb.innerHTML='<b>¡Casi!</b>Probá otra vez, vos podés.';
+ }
+}
+
+function pres(){
+ const v=S.pres;
+ const opt=(arr,sel)=>arr.map(([val,lab])=>`<option value="${val}"${sel===val?' selected':''}>${lab}</option>`).join('');
+ app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Jardín</button><span class="tag">Desafío 2</span></div>
+ <h2 style="font-size:34px;color:var(--blue)">Mi presentación</h2>
+ <p style="margin:6px 0 0">Empezá por vos y lo que te rodea. Mirá el ejemplo de Cecilia, completá tus datos y armá la tuya.</p>
+ <div class="model"><small>Ejemplo · Cecilia</small><p>Hi! My name is Cecilia. I am an English teacher. I am from Río Tercero, Córdoba. I play tennis twice a week. Nice to meet you!</p></div>
+ <form id="f" onsubmit="return false">
+ <label>Tu nombre<input id="pName" value="${esc(v.pName||'')}" autocomplete="given-name"></label>
+ <label>Tu edad<input id="pAge" value="${esc(v.pAge||'')}" inputmode="numeric"></label>
+ <label>Tu ciudad<input id="pCity" value="${esc(v.pCity||'')}"></label>
+ <label>Tu trabajo, en inglés<input id="pJob" value="${esc(v.pJob||'')}" placeholder="por ejemplo: a nurse"></label>
+ <label>Algo que hacés seguido<select id="pHob">${opt([['I play tennis','Juego al tenis'],['I ride my bike','Ando en bici'],['I go to the gym','Voy al gimnasio'],['I cook','Cocino'],['I read books','Leo libros'],['I watch series','Miro series']],v.pHob)}</select></label>
+ <label>¿Cada cuánto?<select id="pFreq">${opt([['every day','Todos los días'],['twice a week','Dos veces por semana'],['on weekends','Los fines de semana'],['once a week','Una vez por semana']],v.pFreq)}</select></label>
+ </form>
+ <div class="out" id="pOut" aria-live="polite"></div>
+ <div class="row"><button class="btn" id="copy" type="button">Copiar</button><a class="btn pk" id="wa" href="${WA}">Mandámela por WhatsApp</a></div>
+ <p class="msg" id="msg"></p>
+ <button class="btn bl next" id="presDone" type="button">¡Listo! Cargar energía</button>`;
+ buildPres();
+}
+const PIDS=['pName','pAge','pCity','pJob','pHob','pFreq'];
+function buildPres(){
+ const $=i=>document.getElementById(i);if(!$('pOut'))return '';
+ PIDS.forEach(i=>S.pres[i]=$(i).value.trim());save();
+ const v=S.pres,job=v.pJob?(/^(a|an) /i.test(v.pJob)?v.pJob:'a '+v.pJob):'';
  const t=['Hi! My name is '+(v.pName||'___')+'.',v.pAge?'I am '+v.pAge+' years old.':'',job?'I am '+job+'.':'','I am from '+(v.pCity||'___')+'.',v.pHob+' '+v.pFreq+'.','Nice to meet you!'].filter(Boolean).join(' ');
- out.textContent=t;
- wa.href='https://wa.me/5493571665120?text='+encodeURIComponent(t);
+ $('pOut').textContent=t;$('wa').href=WA+encodeURIComponent(t);
+ $('presDone').disabled=!(v.pName&&v.pCity);
  return t;
 }
-ids.forEach(i=>$(i).addEventListener('input',build));
-build();
-$('copy').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText(build());$('copyMsg').textContent='Copiada. Péguela en WhatsApp y mándeme también el audio.'}
- catch(e){$('copyMsg').textContent='No se pudo copiar: seleccione el texto de arriba y cópielo a mano.'}
+
+function win(){
+ app.innerHTML=`<div class="win"><span class="tag">Etapa 1 · Crawl</span>
+ <h2>First step done! <span>Congrats!</span></h2>
+ <div class="big" aria-label="Batería llena">${Array.from({length:TOTAL},(_,k)=>`<i style="animation-delay:${k*.12}s"></i>`).join('')}</div>
+ <p style="font-weight:800;font-size:20px;margin:20px 0 4px">Batería al 100%. ¡Vos podés!</p>
+ <p style="margin:0 0 20px">Ya cargaste energía para el próximo paso: <b>Walk</b>. Tu primera clase es gratis.</p>
+ <a class="btn pk" style="width:100%" href="${WA}QUIERO">Next step: escribí QUIERO</a>
+ <button class="btn ghost" style="width:100%;margin-top:10px" data-go="home" type="button">Volver al mapa</button></div>`;
+}
+
+function render(){({home,err,pres,win})[S.screen]();energy();window.scrollTo(0,0)}
+function go(s){S.screen=s;render()}
+
+app.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const l=e.target.closest('[data-lock]');if(l){const d=LOCK[l.dataset.lock];document.getElementById('shT').textContent=d[0];document.getElementById('shP').textContent=d[1];document.getElementById('shL').innerHTML=d[2].map(x=>'<li>'+esc(x)+'</li>').join('');document.getElementById('sheet').classList.add('show');document.getElementById('shClose').focus();return}
+ const o=e.target.closest('.opt');if(o&&!o.disabled){answer(+o.dataset.j,o);return}
+ if(e.target.closest('[data-nexterr]')){if(errDone()){go(S.done.includes('pres')?'win':'pres')}else{let k=S.i;do{k=(k+1)%ERR.length}while(S.done.includes('e'+k));S.i=k;render()}return}
+ if(e.target.id==='presDone'){buildPres();const first=!S.done.includes('pres');charge('pres');if(first)pop('+1 energía');setTimeout(()=>go(errDone()?'win':'home'),first?900:0);return}
+ if(e.target.id==='copy'){const t=buildPres();navigator.clipboard.writeText(t).then(()=>{document.getElementById('msg').textContent='¡Copiada! Pegala en WhatsApp y mandame también el audio.'}).catch(()=>{document.getElementById('msg').textContent='No se pudo copiar: seleccioná el texto y copialo a mano.'})}
 });
-
-
+app.addEventListener('input',buildPres);
+app.addEventListener('change',buildPres);
+const sheet=document.getElementById('sheet');
+document.getElementById('shClose').addEventListener('click',()=>sheet.classList.remove('show'));
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('show')});
+render();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
