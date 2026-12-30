@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pollinators · Aula Digaloeningles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#1d4f9c;--navy:#17306b;--pink:#e8336d;--pinkd:#c8204f;--yel:#f6c22e;--soft:#eef3fb;--ok:#1b8a4c;--line:#d5e0f3;--leaf:#2f8a57}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--leaf);color:var(--navy);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.shell{max-width:520px;margin:0 auto;min-height:100vh;background:#fff;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--line)}
+.bar img{height:38px;width:auto}
+.energy{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.batt{display:flex;gap:3px;padding:4px;border:3px solid var(--navy);border-radius:9px;position:relative}
+.batt::after{content:"";position:absolute;right:-8px;top:50%;width:5px;height:12px;margin-top:-6px;background:var(--navy);border-radius:0 3px 3px 0}
+.cell{width:14px;height:20px;border-radius:3px;background:var(--soft);transition:background .3s}
+.cell.on{background:var(--yel)}
+.batt.full .cell{background:#3cc47a}
+main{flex:1;padding:20px 18px 40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:30px;border:0;font-weight:800;font-size:18px;background:var(--yel);color:var(--navy);text-decoration:none}
+.btn.pk{background:var(--pink);color:#fff}.btn.bl{background:var(--blue);color:#fff}.btn.ghost{background:transparent;color:var(--blue);border:3px solid var(--blue)}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-weight:800;border-radius:30px;padding:3px 14px;font-size:14px}
+</style>
+</head>
+<body>
+<style>
+.hero{background:#dff1fb;border-radius:28px;padding:20px;position:relative;overflow:hidden}
+.hero h1{font-size:36px;color:var(--leaf);padding-right:64px}
+.hero h1 span{color:var(--pinkd)}
+.hero p{margin:8px 0 0;max-width:24em}
+.hero img{position:absolute;right:10px;top:12px;width:70px;animation:hover 1.2s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-7px)}}
+.visitors{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.vis{display:flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:4px 10px 4px 4px;font-weight:800;font-size:14px;box-shadow:0 0 0 2px var(--line)}
+.vis svg{width:30px;height:30px}
+.vis.off{opacity:.4}
+.list{display:grid;gap:12px;margin-top:20px}
+.step{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;border:3px solid var(--line);background:#fff;border-radius:24px;padding:12px 14px;color:var(--navy);min-height:84px}
+.step .ico{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft)}
+.step .ico svg{width:44px;height:44px}
+.step strong{display:block;font-size:19px}
+.step small{display:block;font-size:15px;color:#3b4f80}
+.step.done{border-color:#3cc47a}
+.credit{margin-top:24px;font-size:13px;color:#3b4f80}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.back{background:none;border:0;color:var(--blue);font-weight:800;min-height:44px;padding:0 6px}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--yel)}
+.card{background:var(--soft);border-radius:28px;padding:22px}
+.read{background:#fff7dc;border-radius:20px;padding:14px 16px;margin:12px 0;font-size:16px}
+.read b{display:block;font-size:17px}
+.q{margin:14px 0;font-family:'Baloo 2';font-weight:800;font-size:26px;line-height:1.15;color:var(--navy)}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{min-height:58px;border-radius:20px;border:3px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;font-size:19px;padding:10px 14px}
+.opt.yes{background:#3cc47a;border-color:#3cc47a;color:#fff}
+.opt.no{border-color:var(--pink);color:var(--pinkd);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;border-radius:20px;padding:16px;display:none}.fb.show{display:block}
+.fb.good{background:#e3f7ec}.fb.bad{background:#fde7ee}
+.fb b{font-family:'Baloo 2';font-size:28px;display:block;line-height:1.1}
+.fb.good b{color:var(--ok)}.fb.bad b{color:var(--pinkd)}
+.next{margin-top:14px;width:100%}
+.pick{display:grid;gap:10px;margin-top:12px}
+.pick label{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px 14px;font-weight:700;min-height:52px;border:3px solid var(--line)}
+.pick input{width:24px;height:24px;flex:none}
+.out{margin-top:14px;background:#fff;border:3px dashed var(--yel);border-radius:22px;padding:16px;font-size:19px;font-weight:800}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);background:var(--yel);color:var(--navy);font-family:'Baloo 2';font-weight:800;font-size:30px;padding:14px 26px;border-radius:30px;opacity:0;pointer-events:none;transition:all .35s;z-index:9;white-space:nowrap}
+.pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.win{text-align:center}.win h2{font-size:42px;color:var(--leaf);margin-top:10px}.win h2 span{color:var(--pink)}
+</style>
+<div class="shell">
+<header class="bar"><a href="../"><img src="../../logo.png" alt="Volver al aula de Digaloeningles"></a>
+<div class="energy" aria-live="polite"><svg width="20" height="20" viewBox="0 0 24 24" fill="#f6c22e" stroke="#17306b" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg><div class="batt" id="batt" role="img" aria-label="Energía"></div><span id="pct">0%</span></div>
+</header>
+<main id="app"></main>
+</div>
+<div class="pop" id="pop" aria-hidden="true"></div>
+<script>
+{
+const WA='https://wa.me/5493571665120?text=';
+const ICON={
+ bee:'<ellipse cx="22" cy="24" rx="12" ry="9" fill="#f6c22e"/><path d="M18 16v16M24 15v18" stroke="#17306b" stroke-width="3"/><ellipse cx="18" cy="12" rx="6" ry="5" fill="#cfe8ff"/><ellipse cx="27" cy="12" rx="6" ry="5" fill="#cfe8ff"/><circle cx="33" cy="24" r="4" fill="#17306b"/>',
+ butterfly:'<path d="M22 22 C 10 6 2 14 8 24 C 2 34 12 38 22 26 C 32 38 42 34 36 24 C 42 14 34 6 22 22Z" fill="#e8336d"/><path d="M22 14v18" stroke="#17306b" stroke-width="3" stroke-linecap="round"/>',
+ bird:'<path d="M8 22 C 16 16 26 16 32 20 L 42 18 L 33 23 C 30 30 20 32 12 28Z" fill="#2f8a57"/><path d="M20 20 C 22 8 30 4 36 6 C 32 12 28 18 24 21Z" fill="#8e3f8f"/>',
+ moth:'<path d="M22 20 C 12 8 4 12 6 22 C 8 30 16 30 22 24 C 28 30 36 30 38 22 C 40 12 32 8 22 20Z" fill="#a98b6d"/><path d="M22 14v16M20 14l-4-5M24 14l4-5" stroke="#5c3b1e" stroke-width="2.5" stroke-linecap="round"/>',
+ bat:'<path d="M22 18 C 16 12 6 14 2 20 C 8 20 10 26 14 24 C 16 28 20 26 22 30 C 24 26 28 28 30 24 C 34 26 36 20 42 20 C 38 14 28 12 22 18Z" fill="#4b4f6b"/><circle cx="20" cy="20" r="1.4" fill="#fff"/><circle cx="24" cy="20" r="1.4" fill="#fff"/>'
+};
+const ic=k=>'<svg viewBox="0 0 44 44" aria-hidden="true">'+ICON[k]+'</svg>';
+const CH=[
+ {id:'c1',vis:'bee',name:'Bee',t:'What is pollination?',s:'¿Qué es la polinización? Verdadero o falso',read:['Pollination occurs when pollen is carried from one plant to another plant through animals, wind and sometimes water.','La polinización ocurre cuando el polen viaja de una planta a otra, llevado por animales, el viento y a veces el agua.'],
+  items:[
+   {q:'Pollen travels from one flower to another.',o:['True','False'],c:0,t:'True: el polen viaja de una flor a otra.'},
+   {q:'Only bees pollinate plants.',o:['True','False'],c:1,t:'False: also bats, moths, flies, beetles and hummingbirds.'},
+   {q:'90% of flowering plants are pollinated by animals.',o:['True','False'],c:0,t:'True: el 90% de las plantas con flor las polinizan animales.'},
+   {q:'Pollination helps plants make fruits and seeds.',o:['True','False'],c:0,t:'True: sin polinización no hay frutos ni semillas.'}
+  ]},
+ {id:'c2',vis:'butterfly',name:'Butterfly',t:'Who are the pollinators?',s:'¿Quiénes polinizan? Elegí la palabra en español',read:['Pollinators are animals that feed on the nectar or pollen of flowers. The honeybee is famous, but it is not the only one!','Los polinizadores se alimentan del néctar o del polen. La abeja melífera es famosa, ¡pero no es la única!'],
+  items:[
+   {q:'bat',o:['murciélago','mosca','avispa'],c:0,t:'A bat = un murciélago. Bats pollinate at night.'},
+   {q:'moth',o:['mariposa','polilla','escarabajo'],c:1,t:'A moth = una polilla. Some moths fly in the daytime too.'},
+   {q:'wasp',o:['avispa','abeja','colibrí'],c:0,t:'A wasp = una avispa.'},
+   {q:'beetle',o:['mosca','abejorro','escarabajo'],c:2,t:'A beetle = un escarabajo.'},
+   {q:'bumblebee',o:['abejorro','polilla','murciélago'],c:0,t:'A bumblebee = un abejorro. Bumblebees nest in brush piles.'},
+   {q:'fly',o:['avispa','mosca','mariposa'],c:1,t:'A fly = una mosca. Yes, flies pollinate too!'}
+  ]},
+ {id:'c3',vis:'bird',name:'Hummingbird',t:'Are pollinators in trouble?',s:'¿Esto los amenaza o los ayuda?',read:['Many pollinator populations are threatened by habitat loss, pollution, pesticides and climate change.','Muchos polinizadores están amenazados por la pérdida de hábitat, la contaminación, los pesticidas y el cambio climático.'],
+  items:[
+   {q:'pesticides',o:['Threat','Help'],c:0,t:'Pesticides = pesticidas. They are a threat.'},
+   {q:'wildflowers',o:['Threat','Help'],c:1,t:'Wildflowers = flores silvestres. They help: food for pollinators.'},
+   {q:'pollution',o:['Threat','Help'],c:0,t:'Pollution = contaminación. A threat.'},
+   {q:'native plants',o:['Threat','Help'],c:1,t:'Native plants = plantas nativas. They help a lot.'},
+   {q:'climate change',o:['Threat','Help'],c:0,t:'Climate change = cambio climático. A threat.'}
+  ]},
+ {id:'c4',vis:'moth',name:'Moth',t:'How can we help them?',s:'¿Cómo podemos ayudarlos? Completá con el verbo',read:['We can all help! Let wildflowers bloom, plant native plants and leave places for pollinators to nest.','¡Todos podemos ayudar! Dejá florecer las flores silvestres, plantá nativas y dejá lugares para que aniden.'],
+  items:[
+   {q:'___ wildflowers bloom.',o:['Let','Cut'],c:0,t:'Let wildflowers bloom = dejá que florezcan las flores silvestres.'},
+   {q:'___ native plants.',o:['Plant','Avoid'],c:0,t:'Plant native plants = plantá plantas nativas.'},
+   {q:'___ mowing.',o:['Increase','Reduce'],c:1,t:'Reduce mowing = cortá menos el pasto, así crece el trébol.'},
+   {q:'___ pesticides.',o:['Use','Avoid'],c:1,t:'Avoid pesticides = evitá los pesticidas.'},
+   {q:'___ nest sites for bees.',o:['Provide','Remove'],c:0,t:'Provide nest sites = ofrecé lugares para anidar. 70% of native bees nest in the ground!'}
+  ]},
+ {id:'c5',vis:'bat',name:'Bat',t:'I can help pollinators',s:'Armá tu frase y mandame el audio',speak:true}
+];
+const PRAISE=['Well done!','Congrats!','Great job!','¡Vos podés!','¡Bien ahí!','Next step!'];
+let S={screen:'home',ch:0,i:0,done:[],pick:[]};
+try{const s=JSON.parse(localStorage.getItem('dig-poll-v1'));if(s&&Array.isArray(s.done))S.done=s.done}catch(e){}
+const save=()=>{try{localStorage.setItem('dig-poll-v1',JSON.stringify({done:S.done}))}catch(e){}};
+const app=document.getElementById('app'),batt=document.getElementById('batt'),pct=document.getElementById('pct');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function energy(){const n=S.done.length;batt.innerHTML=CH.map((_,k)=>`<i class="cell${k<n?' on':''}"></i>`).join('');batt.classList.toggle('full',n>=CH.length);pct.textContent=Math.round(n/CH.length*100)+'%'}
+function charge(id){if(!S.done.includes(id)){S.done.push(id);save();energy();pop('+1 energía')}}
+function pop(t){const p=document.getElementById('pop');p.textContent=t;p.classList.add('show');setTimeout(()=>p.classList.remove('show'),1100)}
+
+function home(){
+ const all=S.done.length>=CH.length;
+ app.innerHTML=`<div class="hero"><img src="../../colibri.png" alt=""><span class="tag">Walk · Camino de la naturaleza</span><h1 style="margin-top:8px">Pollinators: <span>¡vos podés!</span></h1><p>Tu colibrí no está solo: abejas, mariposas, polillas y murciélagos también polinizan. Completá cada desafío y sumá un visitante a tu jardín.</p>
+ <div class="visitors">${CH.map(c=>`<span class="vis${S.done.includes(c.id)?'':' off'}">${ic(c.vis)}${c.name}</span>`).join('')}</div></div>
+ <div class="list">${CH.map((c,k)=>`<button class="step${S.done.includes(c.id)?' done':''}" data-ch="${k}"><span class="ico">${ic(c.vis)}</span><span><strong>${k+1} · ${c.t}</strong><small>${S.done.includes(c.id)?'¡Logrado! '+PRAISE[k%PRAISE.length]:c.s}</small></span></button>`).join('')}</div>
+ ${all?'<button class="btn pk next" data-go="win">Ver mi logro</button>':''}
+ <p class="credit">Basado en la charla <i>Pollinators</i> sobre el Jardín de Cronopios, refugio para polinizadores en la ciudad de Córdoba.</p>
+ <p style="text-align:center"><a class="btn ghost" href="../">Volver al aula</a></p>`;
+}
+function quiz(){
+ const c=CH[S.ch],it=c.items[S.i],two=it.o.length===2;
+ app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Pollinators</button><div class="dots">${c.items.map((_,k)=>`<i class="${k<S.i?'on':''}"></i>`).join('')}</div></div>
+ <div class="card"><span class="tag">${esc(c.t)}</span>
+ ${S.i===0?`<div class="read"><b>${esc(c.read[0])}</b>${esc(c.read[1])}</div>`:''}
+ <p class="q">${esc(it.q)}</p>
+ <div class="opts${two?' two':''}">${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div>
+ <div class="fb" id="fb"></div></div>`;
+}
+function answer(j,b){
+ const c=CH[S.ch],it=c.items[S.i],fb=document.getElementById('fb');
+ if(j===it.c){
+  app.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('yes');
+  const last=S.i===c.items.length-1;
+  fb.className='fb good show';
+  fb.innerHTML=`<b>${PRAISE[(S.i+S.ch)%PRAISE.length]}</b>${esc(it.t)}<button class="btn bl next" data-next="1">${last?'¡Desafío logrado!':'Next step ›'}</button>`;
+ }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');fb.className='fb bad show';fb.innerHTML='<b>¡Casi!</b>Probá otra vez, vos podés.'}
+}
+const ACTS=[['let wildflowers bloom','Dejar florecer las flores silvestres'],['plant native plants','Plantar plantas nativas'],['reduce mowing','Cortar menos el pasto'],['avoid pesticides','Evitar los pesticidas'],['provide nest sites','Ofrecer lugares para anidar']];
+function sentence(){const p=S.pick.map(i=>ACTS[i][0]);if(!p.length)return 'I can help pollinators. I can ___.';const list=p.length>1?p.slice(0,-1).join(', ')+' and '+p[p.length-1]:p[0];return 'I can help pollinators. In my garden, I can '+list+'.'}
+function speak(){
+ app.innerHTML=`<div class="top"><button class="back" data-go="home">‹ Pollinators</button><span class="tag">Desafío 5</span></div>
+ <h2 style="font-size:32px;color:var(--leaf)">I can help pollinators</h2>
+ <p style="margin:6px 0 0">Elegí qué podés hacer vos. Armamos tu frase con <b>I can</b> para decirla en voz alta.</p>
+ <div class="pick">${ACTS.map((a,k)=>`<label><input type="checkbox" id="a${k}" data-a="${k}"${S.pick.includes(k)?' checked':''}><span><b>${a[0]}</b><br><small>${a[1]}</small></span></label>`).join('')}</div>
+ <div class="out" id="out" aria-live="polite">${esc(sentence())}</div>
+ <a class="btn pk next" id="wa" href="${WA+encodeURIComponent(sentence())}">Mandame tu audio por WhatsApp</a>
+ <button class="btn bl next" id="sdone" type="button"${S.pick.length?'':' disabled'}>¡Listo! Cargar energía</button>`;
+}
+function win(){
+ app.innerHTML=`<div class="win"><span class="tag">Walk · Pollinators</span><h2>Path complete! <span>Congrats!</span></h2>
+ <div class="visitors" style="justify-content:center;margin-top:18px">${CH.map(c=>`<span class="vis">${ic(c.vis)}${c.name}</span>`).join('')}</div>
+ <p style="font-weight:800;font-size:20px;margin:20px 0 4px">Batería al 100%. Five pollinators visited your garden!</p>
+ <p style="margin:0 0 20px">Ahora ya sabés qué es la polinización, quiénes polinizan, qué los amenaza y cómo ayudarlos. En inglés.</p>
+ <a class="btn pk next" href="${WA+encodeURIComponent('¡Hola Cecilia! Terminé el camino Pollinators. Next step!')}">Contale a Cecilia</a>
+ <button class="btn ghost next" data-go="home" type="button">Volver</button></div>`;
+}
+function render(){({home,quiz,speak,win})[S.screen]();energy();window.scrollTo(0,0)}
+function go(s){S.screen=s;render()}
+app.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const c=e.target.closest('[data-ch]');if(c){S.ch=+c.dataset.ch;S.i=0;go(CH[S.ch].speak?'speak':'quiz');return}
+ const o=e.target.closest('.opt');if(o&&!o.disabled){answer(+o.dataset.j,o);return}
+ if(e.target.closest('[data-next]')){const ch=CH[S.ch];if(S.i<ch.items.length-1){S.i++;render()}else{charge(ch.id);setTimeout(()=>go(S.done.length>=CH.length?'win':'home'),700)}return}
+ if(e.target.id==='sdone'){charge('c5');setTimeout(()=>go(S.done.length>=CH.length?'win':'home'),700)}
+});
+app.addEventListener('change',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=+a.dataset.a;S.pick=a.checked?[...S.pick,k].sort():S.pick.filter(x=>x!==k);document.getElementById('out').textContent=sentence();document.getElementById('wa').href=WA+encodeURIComponent(sentence());document.getElementById('sdone').disabled=!S.pick.length});
+render();
+}
+</script>
+</body>
+</html>
